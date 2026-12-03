@@ -95,7 +95,7 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      transition: transform var(--move) var(--ease), opacity 0.5s var(--ease), filter 0.6s var(--ease);
+      transition: transform var(--move) var(--ease), opacity 0.5s var(--ease);
     }
     .card:hover .media { transform: scale(1.06); }
     .cap {
@@ -108,83 +108,89 @@
       text-overflow: ellipsis;
     }
 
-    /* ---------- Cinematic view: ScreenX-style three-panel stage ---------- */
-    .cine { display: none; position: relative; min-height: calc(100vh - 150px); background: #000; overflow: hidden; }
+    /* ---------- Cinematic view: one continuous ScreenX panorama ----------
+       Three panels (left wing / centre / right wing) sit side by side in one stage.
+       Each panel holds a "pano" that is the full stage width, offset so the three panels
+       show consecutive slices of the same picture. Widths in cqw keep the seams exact. */
+    .cine { display: none; position: relative; background: #000; overflow: hidden; }
     body.is-cinema .grid-wrap { display: none; }
-    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0 24px; }
+    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0 20px; }
 
-    /* The whole stage fades into the black room at its edges (no hard box borders). */
     .stage {
+      container-type: inline-size;
       position: relative;
       width: 100%;
-      height: min(70vh, 640px);
+      height: 72vh;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
       perspective: 1000px;
+      background: #000;
     }
 
-    /* Soft vignette over the whole stage. */
+    /* Soft vignette over the whole stage: darkens the outer edges into the room. */
     .stage::after {
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 4;
+      z-index: 6;
       pointer-events: none;
-      background: radial-gradient(ellipse 60% 70% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+      background: radial-gradient(ellipse 75% 85% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
     }
 
-    /* Centre screen: sharp and bright. */
-    .screen {
+    .panel {
       position: relative;
-      z-index: 2;
-      flex: 0 0 46%;
-      aspect-ratio: 16 / 9;
+      flex: 0 0 46cqw;
+      height: 100%;
       overflow: hidden;
-      background: #050505;
-      cursor: default;
+      background: #000;
     }
+    .panel.side { flex: 0 0 27cqw; }
 
-    /* Side screens continue the picture around the viewer, angled inward and softened outward. */
-    .side {
-      position: relative;
-      z-index: 1;
-      flex: 0 0 34%;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-      background: #050505;
-      cursor: pointer;
-    }
-    /* Concave wrap: the outer edges of the side panels come toward the viewer. */
-    /* Side panels tuck 16px behind the centre screen so the seam closes into one panorama. */
-    .side.left { margin-right: -16px; transform: rotateY(40deg); transform-origin: right center; }
-    .side.right { margin-left: -16px; transform: rotateY(-40deg); transform-origin: left center; }
-
-    /* Side panels: the current work stretched out and heavily blurred, so the light just spreads. */
-    .side .media {
-      filter: blur(24px) brightness(0.5);
-      transform: scale(1.25);
-    }
-
-    /* Soft edges on the side panels only; the centre screen stays crisp and unmasked. */
-    .side {
-      -webkit-mask-image:
-        linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent),
-        linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-      -webkit-mask-composite: source-in;
-              mask-image:
-        linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent),
-        linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
-              mask-composite: intersect;
-    }
-    .side::after {
-      content: "";
+    /* Layers fill the panel; the pano inside is the full stage width. */
+    .layer { position: absolute; inset: 0; overflow: hidden; }
+    .pano { position: absolute; top: 0; height: 100%; width: 100cqw; }
+    .img {
       position: absolute;
       inset: 0;
-      pointer-events: none;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: opacity 0.5s var(--ease);
     }
-    .side.left::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3)); }
-    .side.right::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3)); }
+
+    /* Where each panel sits in the picture (its own left edge, negated). */
+    .side.left .pano { left: 0; }
+    .panel.center .pano { left: -27cqw; }
+    .side.right .pano { left: -73cqw; }
+
+    /* Left wing: sharp near the seam (right edge), blurred and dark toward the outer edge. */
+    .side.left .sharp {
+      -webkit-mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+              mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+    }
+    .side.left .soft {
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+              mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+    }
+    /* Right wing: mirror image. */
+    .side.right .sharp {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+              mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+    }
+    .side.right .soft {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+              mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+    }
+
+    .soft .img { filter: blur(24px) brightness(0.5); transform: scale(1.04); }
+    .side.left .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+    .side.right .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+
+    /* Side panels curve toward the viewer at their outer edges (concave wrap). The inner edge
+       is the hinge, so it stays flush with the centre screen. */
+    .side.left { transform: rotateY(40deg); transform-origin: right center; }
+    .side.right { transform: rotateY(-40deg); transform-origin: left center; }
 
     /* Centre play / details icon. */
     .play {
@@ -209,10 +215,9 @@
     /* Minimal bottom bar: counter and title on the left, NEXT on the right. */
     .cine-bar {
       position: relative;
-      z-index: 5;
+      z-index: 7;
       width: 100%;
-      max-width: 1180px;
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 0 24px;
       display: flex;
       justify-content: space-between;
@@ -277,7 +282,9 @@
       .row { gap: 0 8px; margin-bottom: 36px; }
       .cap { font-size: 10px; }
       .side { display: none; }
-      .screen { flex: 0 0 92%; }
+      .panel.center { flex: 0 0 92cqw; }
+      .panel.center .pano { left: -4cqw; }
+      .stage { height: 60vh; }
       .cine-bar { padding: 0 16px; }
       .next-title { display: none; }
     }
@@ -308,12 +315,20 @@
 
     <section class="cine" id="cine" aria-label="시네마틱 보기">
       <div class="stage" id="stage">
-        <div class="side left" id="side-left" title="이전 작품"><div class="media" id="side-left-media"></div></div>
-        <div class="screen" id="screen">
-          <div class="media" id="screen-media"></div>
+        <div class="panel side left" id="side-left">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
+        </div>
+
+        <div class="panel center" id="screen">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
           <button class="play" type="button" id="play-btn" aria-label="작품 상세 보기">▶</button>
         </div>
-        <div class="side right" id="side-right" title="다음 작품"><div class="media" id="side-right-media"></div></div>
+
+        <div class="panel side right" id="side-right">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
+        </div>
       </div>
 
       <div class="cine-bar">
@@ -539,11 +554,10 @@
     });
 
     // ---------- Cinematic ----------
-    var screenMedia = document.getElementById("screen-media");
-    var sideLeftMedia = document.getElementById("side-left-media");
-    var sideRightMedia = document.getElementById("side-right-media");
+    // Every [data-pano] element shows the same picture, sliced by its panel's position.
+    var panoImgs = document.querySelectorAll("[data-pano]");
 
-    // Cross-fade a panel to a new background: fade out, swap, fade in.
+    // Cross-fade a picture layer to a new background: fade out, swap, fade in.
     function crossFade(el, bg) {
       clearTimeout(el._fadeTimer);
       el.style.opacity = "0";
@@ -559,13 +573,9 @@
       idx = ((idx % n) + n) % n;
 
       var item = visible[idx];
-      var prev = visible[(idx - 1 + n) % n];
       var next = visible[(idx + 1) % n];
 
-      crossFade(screenMedia, bgOf(item));
-      // Side panels continue the current work, blurred, so the screen wraps around the viewer.
-      crossFade(sideLeftMedia, bgOf(item));
-      crossFade(sideRightMedia, bgOf(item));
+      panoImgs.forEach(function (el) { crossFade(el, bgOf(item)); });
 
       document.getElementById("counter").textContent = (idx + 1) + " / " + n;
       document.getElementById("cur-title").textContent = item.title;
