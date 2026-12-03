@@ -61,7 +61,7 @@
   if (form && status) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      status.textContent = "메시지가 입력되었습니다. (실제 전송 기능은 아직 연결되지 않았습니다)";
+      status.textContent = window.BB_I18N ? window.BB_I18N.t("form_sent") : "";
       form.reset();
     });
   }
