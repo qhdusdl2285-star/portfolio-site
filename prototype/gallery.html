@@ -122,8 +122,6 @@
       align-items: center;
       justify-content: center;
       perspective: 1000px;
-      -webkit-mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
-              mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
     }
 
     /* Soft vignette over the whole stage. */
@@ -158,25 +156,25 @@
       cursor: pointer;
     }
     /* Concave wrap: the outer edges of the side panels come toward the viewer. */
-    .side.left { margin-right: -1px; transform: rotateY(40deg); transform-origin: right center; }
-    .side.right { margin-left: -1px; transform: rotateY(-40deg); transform-origin: left center; }
+    /* Side panels tuck 16px behind the centre screen so the seam closes into one panorama. */
+    .side.left { margin-right: -16px; transform: rotateY(40deg); transform-origin: right center; }
+    .side.right { margin-left: -16px; transform: rotateY(-40deg); transform-origin: left center; }
 
     /* Side panels: the current work stretched out and heavily blurred, so the light just spreads. */
     .side .media {
-      filter: blur(28px) brightness(0.5);
+      filter: blur(24px) brightness(0.5);
       transform: scale(1.25);
     }
 
-    /* Soft edges on every panel, so no hard rectangle is visible. */
-    .side,
-    .screen {
+    /* Soft edges on the side panels only; the centre screen stays crisp and unmasked. */
+    .side {
       -webkit-mask-image:
-        linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
-        linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+        linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent),
+        linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
       -webkit-mask-composite: source-in;
               mask-image:
-        linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
-        linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+        linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent),
+        linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
               mask-composite: intersect;
     }
     .side::after {
