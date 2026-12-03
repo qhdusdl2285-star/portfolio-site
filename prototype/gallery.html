@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>갤러리 프로토타입</title>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #f2f2f5;
+      --muted: #7d7d88;
+      --line: rgba(255, 255, 255, 0.12);
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+    button { font: inherit; color: inherit; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .topnav { display: flex; gap: 22px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+    /* ---------- Filter + view switch ---------- */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 24px;
+      flex-wrap: wrap;
+    }
+    .filters { display: flex; gap: 18px; flex-wrap: wrap; }
+    .filter, .view {
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+    .filter sup { font-size: 9px; margin-left: 2px; }
+    .filter:hover, .view:hover { color: var(--text); }
+    .filter[aria-pressed="true"], .view[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--text); }
+    .view-group { margin-left: auto; display: flex; gap: 14px; }
+
+    /* ---------- Grid view ---------- */
+    .grid-wrap { padding: 8px 24px 80px; }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+      align-items: flex-start;
+    }
+    .card {
+      flex: 1 1 0;
+      min-width: 0;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      transition: flex-grow 0.7s var(--ease), filter 0.5s var(--ease), opacity 0.5s var(--ease);
+    }
+    .card:hover { flex-grow: 1.8; }
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #111;
+    }
+    .media {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.8s var(--ease);
+    }
+    .card:hover .media { transform: scale(1.06); }
+    .cap {
+      margin-top: 8px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Cinematic view ---------- */
+    .cine { display: none; position: relative; min-height: calc(100vh - 170px); padding: 24px; }
+    body.is-cinema .grid-wrap { display: none; }
+    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 1180px;
+      height: min(64vh, 640px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      width: min(68%, 900px);
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #111;
+      box-shadow: 0 50px 120px -40px rgba(255, 255, 255, 0.12);
+    }
+
+    .screen .media,
+    .side .media { transition: opacity 0.5s var(--ease); }
+
+    /* Side panels curve away from the viewer, like the ScreenX references. */
+    .side {
+      position: absolute;
+      top: 50%;
+      width: 26%;
+      aspect-ratio: 16 / 9;
+      transform: translateY(-50%);
+      overflow: hidden;
+      border-radius: 8px;
+      opacity: 0.4;
+      filter: brightness(0.55) blur(1px);
+      background: #111;
+      transition: opacity 0.6s var(--ease), filter 0.6s var(--ease);
+    }
+    .side.left { left: 2%; transform: translateY(-50%) rotateY(-28deg); transform-origin: right center; }
+    .side.right { right: 2%; transform: translateY(-50%) rotateY(28deg); transform-origin: left center; }
+
+    .arrow {
+      position: absolute;
+      top: 50%;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      margin-top: -22px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .arrow:hover { background: #fff; color: #000; }
+    .arrow.prev { left: 0; }
+    .arrow.next { right: 0; }
+
+    .cine-meta {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cine-meta .cap-small { color: var(--text); letter-spacing: 0.02em; text-transform: none; font-size: 12px; }
+    .cine-meta button {
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .cine-meta button:hover { background: #fff; color: #000; }
+
+    /* ---------- Detail dialog ---------- */
+    dialog {
+      border: 1px solid var(--line);
+      background: #0b0b0e;
+      color: var(--text);
+      border-radius: 14px;
+      max-width: 620px;
+      width: calc(100% - 32px);
+      padding: 0;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .detail-media { aspect-ratio: 16 / 9; background: #111; }
+    .detail-body { padding: 18px 20px 22px; }
+    .detail-body h2 { margin: 0 0 6px; font-size: 16px; }
+    .detail-body p { margin: 0; color: var(--muted); line-height: 1.6; }
+    .detail-close {
+      display: block;
+      margin: 0 20px 20px auto;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .topnav { display: none; }
+      .row { gap: 6px; }
+      .cap { font-size: 10px; }
+      .side { display: none; }
+      .screen { width: 100%; }
+      .arrow { width: 36px; height: 36px; margin-top: -18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">ParkBoyeon</span>
+    <nav class="topnav" aria-label="메뉴">
+      <span>About</span>
+      <span>Works</span>
+      <span>Contact</span>
+    </nav>
+  </header>
+
+  <div class="controls">
+    <div class="filters" id="filters" role="group" aria-label="분야 필터"></div>
+    <div class="view-group" role="group" aria-label="보기 방식">
+      <button class="view" type="button" data-view="grid" aria-pressed="true">Grid</button>
+      <button class="view" type="button" data-view="cinema" aria-pressed="false">Cinematic</button>
+    </div>
+  </div>
+
+  <main>
+    <section class="grid-wrap" id="grid-wrap" aria-label="그리드 보기">
+      <div id="grid"></div>
+    </section>
+
+    <section class="cine" id="cine" aria-label="시네마틱 보기">
+      <div class="stage">
+        <div class="side left" id="side-left"><div class="media" id="side-left-media"></div></div>
+        <div class="screen"><div class="media" id="screen-media"></div></div>
+        <div class="side right" id="side-right"><div class="media" id="side-right-media"></div></div>
+        <button class="arrow prev" type="button" id="prev" aria-label="이전 작품">←</button>
+        <button class="arrow next" type="button" id="next" aria-label="다음 작품">→</button>
+      </div>
+      <div class="cine-meta">
+        <span id="counter">1 / 1</span>
+        <span class="cap-small" id="cine-cap"></span>
+        <button type="button" id="detail-btn">상세 보기</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="detail">
+    <div class="detail-media" id="detail-media"></div>
+    <div class="detail-body">
+      <h2 id="detail-title"></h2>
+      <p id="detail-desc"></p>
+    </div>
+    <button class="detail-close" type="button" id="detail-close">닫기</button>
+  </dialog>
+
+  <script>
+    // Sample works. Replace the backgrounds with photos by using { image: "works/....jpg" }.
+    var CATS = { ui: "UI/UX", engine: "Game Engine", level: "Level Design", "3d": "3D · Lighting" };
+    var WORKS = [
+      { cat: "ui", title: "Sorry to Rage", desc: "화면 흐름과 인터랙션을 다듬은 UI 사례입니다. (샘플)", bg: "linear-gradient(135deg, #6b3fa0, #e0457b)" },
+      { cat: "engine", title: "Health Village", desc: "셰이더와 포스트 프로세스로 만든 실험 장면입니다. (샘플)", bg: "linear-gradient(160deg, #2a6f5e, #0e2a24)" },
+      { cat: "level", title: "Wave Crossing", desc: "동선과 긴장 곡선을 설계한 레벨 블록아웃입니다. (샘플)", bg: "linear-gradient(120deg, #1b3a8f, #5ea3ff)" },
+      { cat: "3d", title: "Desert Light", desc: "사막 장면의 라이팅 연구입니다. (샘플)", bg: "linear-gradient(135deg, #b6772b, #3a1d08)" },
+      { cat: "ui", title: "Quiet Menu", desc: "메뉴 계층을 줄인 UI 개편 사례입니다. (샘플)", bg: "linear-gradient(200deg, #1f1f24, #6c6c78)" },
+      { cat: "engine", title: "Rain Garden", desc: "물리와 파티클을 결합한 엔진 실험입니다. (샘플)", bg: "linear-gradient(150deg, #0d4b66, #39c3c0)" },
+      { cat: "level", title: "Tower Route", desc: "수직 동선을 강조한 레벨 설계입니다. (샘플)", bg: "linear-gradient(170deg, #5a2e1a, #d98b4a)" },
+      { cat: "3d", title: "Space Crates", desc: "발광 소품을 중심으로 한 라이팅 작업입니다. (샘플)", bg: "linear-gradient(135deg, #0b0b2a, #3a3ad8)" },
+      { cat: "ui", title: "Map Flow", desc: "지도 화면의 정보 위계를 재구성한 사례입니다. (샘플)", bg: "linear-gradient(120deg, #223, #7b7fa8)" },
+      { cat: "engine", title: "Ocean Shader", desc: "수면 셰이더 실험 장면입니다. (샘플)", bg: "linear-gradient(180deg, #0a3b5a, #1fa2b8)" },
+      { cat: "level", title: "Night Market", desc: "밤 시간대 레벨의 조명과 보상 배치입니다. (샘플)", bg: "linear-gradient(160deg, #2b0f3d, #f06292)" },
+      { cat: "3d", title: "Canyon Dust", desc: "먼지와 빛 산란을 표현한 3D 장면입니다. (샘플)", bg: "linear-gradient(140deg, #6d4c2f, #f2c46d)" }
+    ];
+
+    var COLS = 5;
+    var BLUR_STEP = 1.4;   // px of blur per grid step away from the hovered card
+    var BLUR_MAX = 6;
+    var filter = "all";
+    var view = "grid";
+    var visible = [];
+    var idx = 0;
+
+    var grid = document.getElementById("grid");
+    var filtersEl = document.getElementById("filters");
+
+    function bgOf(item) { return item.bg || "#111"; }
+
+    // ---------- Filters ----------
+    function buildFilters() {
+      var keys = ["all"].concat(Object.keys(CATS));
+      filtersEl.innerHTML = "";
+      keys.forEach(function (key) {
+        var count = key === "all" ? WORKS.length : WORKS.filter(function (w) { return w.cat === key; }).length;
+        var btn = document.createElement("button");
+        btn.className = "filter";
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", String(key === filter));
+        btn.textContent = key === "all" ? "All" : CATS[key];
+        var sup = document.createElement("sup");
+        sup.textContent = count;
+        btn.appendChild(sup);
+        btn.addEventListener("click", function () {
+          filter = key;
+          idx = 0;
+          refresh();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function syncFilterButtons() {
+      var keys = ["all"].concat(Object.keys(CATS));
+      Array.prototype.forEach.call(filtersEl.children, function (btn, i) {
+        btn.setAttribute("aria-pressed", String(keys[i] === filter));
+      });
+    }
+
+    // ---------- Grid (rows of COLS cards so the hover push stays inside a row) ----------
+    function buildGrid() {
+      grid.innerHTML = "";
+      visible = WORKS.filter(function (w) { return filter === "all" || w.cat === filter; });
+
+      for (var start = 0, r = 0; start < visible.length; start += COLS, r++) {
+        var row = document.createElement("div");
+        row.className = "row";
+        visible.slice(start, start + COLS).forEach(function (item, c) {
+          var idxInList = start + c;
+          var card = document.createElement("button");
+          card.className = "card";
+          card.type = "button";
+          card.dataset.r = r;
+          card.dataset.c = c;
+          card.dataset.i = idxInList;
+
+          var thumb = document.createElement("div");
+          thumb.className = "thumb";
+          var media = document.createElement("div");
+          media.className = "media";
+          media.style.background = bgOf(item);
+          thumb.appendChild(media);
+
+          var cap = document.createElement("div");
+          cap.className = "cap";
+          cap.textContent = item.title;
+
+          card.appendChild(thumb);
+          card.appendChild(cap);
+          card.addEventListener("click", function () {
+            openDetail(idxInList);
+          });
+          row.appendChild(card);
+        });
+        grid.appendChild(row);
+      }
+    }
+
+    // Blur and fade cards by how far they are from the hovered one (in grid steps).
+    function applyBlur(hovered) {
+      var r0 = +hovered.dataset.r;
+      var c0 = +hovered.dataset.c;
+      grid.querySelectorAll(".card").forEach(function (card) {
+        var d = Math.hypot(+card.dataset.r - r0, +card.dataset.c - c0);
+        if (d === 0) {
+          card.style.filter = "none";
+          card.style.opacity = "1";
+          return;
+        }
+        var b = Math.min(d * BLUR_STEP, BLUR_MAX);
+        var o = Math.max(0.4, 1 - d * 0.15);
+        card.style.filter = "blur(" + b.toFixed(2) + "px)";
+        card.style.opacity = o.toFixed(2);
+      });
+    }
+
+    function clearBlur() {
+      grid.querySelectorAll(".card").forEach(function (card) {
+        card.style.filter = "";
+        card.style.opacity = "";
+      });
+    }
+
+    grid.addEventListener("pointerover", function (e) {
+      var card = e.target.closest ? e.target.closest(".card") : null;
+      if (card) applyBlur(card);
+    });
+    grid.addEventListener("pointerleave", clearBlur);
+
+    // ---------- Cinematic ----------
+    function renderCinema() {
+      if (!visible.length) return;
+      var n = visible.length;
+      idx = (idx + n) % n;
+      var item = visible[idx];
+      var prev = visible[(idx - 1 + n) % n];
+      var next = visible[(idx + 1) % n];
+
+      document.getElementById("screen-media").style.background = bgOf(item);
+      document.getElementById("side-left-media").style.background = bgOf(prev);
+      document.getElementById("side-right-media").style.background = bgOf(next);
+      document.getElementById("counter").textContent = (idx + 1) + " / " + n;
+      document.getElementById("cine-cap").textContent = item.title + " · " + CATS[item.cat];
+
+      var single = n < 2;
+      document.getElementById("side-left").style.visibility = single ? "hidden" : "visible";
+      document.getElementById("side-right").style.visibility = single ? "hidden" : "visible";
+    }
+
+    function step(delta) {
+      idx += delta;
+      renderCinema();
+    }
+
+    // ---------- Detail dialog ----------
+    var dialog = document.getElementById("detail");
+    function openDetail(i) {
+      var item = visible[i];
+      if (!item) return;
+      document.getElementById("detail-media").style.background = bgOf(item);
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-desc").textContent = item.desc;
+      dialog.showModal();
+    }
+
+    document.getElementById("detail-close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) {
+      var r = dialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+    document.getElementById("detail-btn").addEventListener("click", function () { openDetail(idx); });
+
+    document.getElementById("prev").addEventListener("click", function () { step(-1); });
+    document.getElementById("next").addEventListener("click", function () { step(1); });
+
+    document.addEventListener("keydown", function (e) {
+      if (view !== "cinema" || dialog.open) return;
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+
+    // ---------- View switch ----------
+    function setView(mode) {
+      view = mode;
+      document.body.classList.toggle("is-cinema", mode === "cinema");
+      document.querySelectorAll(".view").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.view === mode));
+      });
+      if (mode === "cinema") renderCinema();
+    }
+
+    document.querySelectorAll(".view").forEach(function (btn) {
+      btn.addEventListener("click", function () { setView(btn.dataset.view); });
+    });
+
+    function refresh() {
+      syncFilterButtons();
+      buildGrid();
+      if (view === "cinema") renderCinema();
+    }
+
+    buildFilters();
+    buildGrid();
+    setView("grid");
+  </script>
+</body>
+</html>
