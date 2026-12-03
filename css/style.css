@@ -388,11 +388,22 @@ main { padding: 56px 0 96px; }
   transition: color 0.4s var(--ease);
 }
 
-.work:hover .work-cat,
-.work:focus-visible .work-cat,
-.work:hover .work-title,
-.work:focus-visible .work-title {
-  color: var(--accent);
+/* Hover: a colour wash over the card. Text and stats stay where they are. */
+.work::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgba(255, 184, 107, 0.55), rgba(111, 141, 255, 0.5));
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.work:hover::before,
+.work:focus-visible::before {
+  opacity: 1;
 }
 
 .work.light::after {
@@ -405,7 +416,7 @@ main { padding: 56px 0 96px; }
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1;
+  z-index: 2;
   padding: 18px 20px;
   background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
   color: #fff;
