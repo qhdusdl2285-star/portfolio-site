@@ -1,4 +1,4 @@
-/* Gallery page: borderless grid (VFX reference), cinema view (Kaide reference).
+/* Gallery page: borderless grid (VFX reference), cinema view (film-strip reference).
    Loaded after style.css. */
 
 /* The hidden attribute must win over the display rules in style.css. */
@@ -126,7 +126,7 @@
   letter-spacing: 0.02em;
 }
 
-/* ---------- Cinema view (Kaide reference) ---------- */
+/* ---------- Cinema view (film-strip reference) ---------- */
 body.cinema-mode { background: #000; }
 body.cinema-mode::before { background: none; }
 
@@ -138,49 +138,74 @@ body.cinema-mode .site-header {
 .cinema {
   position: relative;
   padding: 0;
+  color: #fff;
 }
 
+/* Centred stage: a row of three film frames (previous, current, next) in perspective. */
 .cinema-stage {
   position: relative;
-  height: min(78vh, 720px);
-  perspective: 1400px;
-  overflow: hidden;
-  border-radius: 18px;
-  background: #000;
+  height: min(60vh, 520px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* Cinema screen: flat, with soft curved edges. The left and right sides fade into the dark
-   room, so the picture reads as a wide curved screen rather than a tilted panel. */
-.cinema-screen {
-  position: absolute;
-  inset: 4% 6%;
-  overflow: hidden;
-  border-radius: 50% / 14%;
-  background: #050505;
-  -webkit-mask-image: radial-gradient(ellipse 62% 78% at 50% 50%, #000 58%, transparent 100%);
-          mask-image: radial-gradient(ellipse 62% 78% at 50% 50%, #000 58%, transparent 100%);
-  box-shadow: 0 60px 140px -40px rgba(255, 184, 107, 0.35);
+.cinema-strip {
+  width: min(100%, 1100px);
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px) 1fr;
+  align-items: center;
+  gap: 2.5%;
+  perspective: 1600px;
 }
 
-/* Curved edge shading: darker toward the left and right of the screen. */
-.cinema-screen::after {
+/* A film frame: dark strip with light sprocket holes along the top and bottom edges. */
+.film {
+  position: relative;
+  padding: 22px 0;
+  background: #0b0b0b;
+  transition: opacity 0.6s ease, transform 0.8s var(--ease), filter 0.6s ease;
+}
+
+.film::before,
+.film::after {
   content: "";
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background: repeating-linear-gradient(90deg, #d8d2c4 0 12px, transparent 12px 24px);
+  opacity: 0.8;
   pointer-events: none;
-  background: radial-gradient(ellipse 70% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.6) 100%);
 }
 
-.cinema-media {
-  position: absolute;
-  inset: 0;
+.film::before { top: 6px; }
+.film::after { bottom: 6px; }
+
+.film-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
   background-color: #050505;
   background-image: var(--media, none);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  transition: opacity 0.5s ease;
 }
+
+.film-main {
+  box-shadow: 0 40px 90px -30px rgba(255, 184, 107, 0.25);
+  z-index: 2;
+}
+
+/* Side frames curve back away from the viewer, and are dimmed. */
+.film-side {
+  opacity: 0.5;
+  filter: brightness(0.6);
+}
+
+.film-left { transform: rotateY(-26deg) scale(0.9); transform-origin: right center; }
+.film-right { transform: rotateY(26deg) scale(0.9); transform-origin: left center; }
 
 .cinema-video {
   position: absolute;
@@ -190,68 +215,14 @@ body.cinema-mode .site-header {
   object-fit: contain;
 }
 
-/* Large title sits over the bottom-left of the screen, as in the reference. */
-.cinema-overlay {
-  position: absolute;
-  left: 6%;
-  bottom: 6%;
-  right: 30%;
-  color: #fff;
-  pointer-events: none;
-}
-
-.cinema-cat {
-  margin: 0 0 8px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.7;
-}
-
-.cinema-title {
-  margin: 0;
-  font-size: clamp(36px, 7vw, 96px);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-}
-
-/* Bottom-right: next title and round controls. */
-.cinema-next {
-  position: absolute;
-  right: 6%;
-  bottom: 6%;
-  width: min(22%, 240px);
-  color: #fff;
-  text-align: right;
-}
-
-.cinema-next-label {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.cinema-next-title {
-  margin: 0 0 16px;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.cinema-nav {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
+/* Arrow controls at the stage edges. */
 .cinema-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
   width: 44px;
   height: 44px;
+  margin-top: -22px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.25);
   background: rgba(0, 0, 0, 0.35);
@@ -262,27 +233,55 @@ body.cinema-mode .site-header {
   transition: background 0.3s ease, border-color 0.3s ease;
 }
 
+.cinema-prev { left: 2%; }
+.cinema-forward { right: 2%; }
+
 .cinema-btn:hover {
   background: #fff;
   color: #000;
   border-color: #fff;
 }
 
-.cinema-count {
-  position: absolute;
-  left: 6%;
-  top: 5%;
-  color: #fff;
-  font-size: 12px;
+/* Small caption centred below the strip. */
+.cinema-caption {
+  margin-top: 28px;
+  text-align: center;
+}
+
+.cinema-cat {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   opacity: 0.6;
+}
+
+.cinema-title {
+  margin: 0;
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cinema-count {
+  margin: 10px 0 0;
+  font-size: 11px;
+  opacity: 0.5;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .cinema-strip { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  .film-side { display: none; }
 }
 
 @media (max-width: 640px) {
   .view-toggle { margin-left: 0; }
   .bento { gap: 36px 16px; }
-  .cinema-stage { height: 62vh; }
-  .cinema-screen { inset: 6% 4%; }
-  .cinema-overlay { right: 6%; }
-  .cinema-next { display: none; }
+  .cinema-stage { height: auto; padding: 24px 0; }
+  .cinema-btn { top: auto; bottom: -58px; margin-top: 0; }
+  .cinema-prev { left: 30%; }
+  .cinema-forward { right: 30%; }
+  .cinema-caption { margin-top: 84px; }
 }
