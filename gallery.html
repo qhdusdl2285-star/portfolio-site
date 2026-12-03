@@ -74,16 +74,23 @@
       </div>
 
       <section class="cinema" id="cinema" aria-label="시네마 보기" hidden>
-        <div class="cinema-screen">
-          <div class="cinema-media" id="cinema-media" aria-hidden="true"></div>
-          <video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video>
+        <div class="cinema-stage">
+          <div class="cinema-screen">
+            <div class="cinema-media" id="cinema-media" aria-hidden="true"></div>
+            <video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video>
+          </div>
         </div>
-        <p class="cinema-title" id="cinema-title"></p>
-        <div class="cinema-controls">
+        <div class="cinema-info">
+          <p class="cinema-cat" id="cinema-cat"></p>
+          <h2 class="cinema-title" id="cinema-title"></h2>
+        </div>
+        <div class="cinema-bar">
           <button class="chip" type="button" id="cinema-prev" aria-label="이전 작품">←</button>
+          <div class="cinema-progress" aria-hidden="true"><span id="cinema-fill"></span></div>
           <span class="cinema-count" id="cinema-count"></span>
           <button class="chip" type="button" id="cinema-next" aria-label="다음 작품">→</button>
         </div>
+        <div class="filmstrip" id="filmstrip" role="list" aria-label="작품 목록"></div>
       </section>
     </div>
   </main>
