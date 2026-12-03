@@ -1,283 +1,346 @@
-/* Gallery page: borderless grid (VFX reference), cinema view (film-strip reference).
-   Loaded after style.css. */
+/* Works gallery: grid, cinematic view and project viewer.
+   Shared by index.html and gallery.html; everything is scoped under .works so it can sit
+   next to style.css. Markup and behaviour live in js/gallery.js. */
 
-/* The hidden attribute must win over the display rules in style.css. */
+.works {
+  --bg: #000;
+  --text: #f2f2f5;
+  --muted: #7d7d88;
+  --line: rgba(255, 255, 255, 0.12);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --move: 0.45s;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: normal;
+}
+
+:where(.works) * { box-sizing: border-box; }
+:where(.works) button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+.works .notice { color: var(--muted); }
+.works .filters { margin: 0; }
 
-/* ---------- Filters + view toggle ---------- */
-.filters {
-  align-items: center;
-  margin-bottom: 36px;
-}
+/* gallery.html only */
+body.gallery-page { margin: 0; background: #000; min-height: 100vh; }
 
-.view-toggle {
-  display: inline-flex;
-  gap: 8px;
-  margin-left: auto;
-}
-
-.filter-count {
-  font-size: 11px;
-  opacity: 0.55;
-  margin-left: -2px;
-  vertical-align: super;
-}
-
-/* ---------- Grid ---------- */
-.bento {
+/* ---------- Filter + view switch ---------- */
+.works .controls {
   display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
   flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 32px 10px;
 }
-
-/* On hover a card stretches along its row and pushes its neighbours aside. */
-.work {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-@media (hover: hover) {
-  .work {
-    transition: flex-grow 0.7s var(--ease), opacity 0.5s var(--ease), filter 0.6s var(--ease);
-  }
-  .work:hover { flex-grow: 2.6; }
-}
-
-@media (hover: none) {
-  .work { flex-basis: 100%; }
-}
-
-.work {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
+.works .filters { display: flex; gap: 18px; flex-wrap: wrap; }
+.works .filter, .works .view {
   background: none;
-  color: #fff;
-  font: inherit;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid transparent;
+  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.works .filter sup { font-size: 9px; margin-left: 2px; }
+.works .filter:hover, .works .view:hover { color: var(--text); }
+.works .filter[aria-pressed="true"], .works .view[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--text); }
+.works .view-group { margin-left: auto; display: flex; gap: 14px; }
+
+/* ---------- Grid view ---------- */
+.works .grid-wrap { padding: 16px 56px 110px; }
+
+/* Every row is a fixed 5-column grid. Hover only changes the hovered column's share
+   inside its row (set from JS), so the last row never stretches. */
+.works .row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 20px;
+  margin-bottom: 56px;
+  align-items: start;
+  transition: grid-template-columns var(--move) var(--ease);
+}
+.works .tile {
+  min-width: 0;
+  background: none;
+  border: 0;
+  padding: 0;
   text-align: left;
   cursor: pointer;
-  box-shadow: none;
-  transform: none;
-  overflow: visible;
+  transition: filter var(--move) var(--ease), opacity var(--move) var(--ease);
 }
-
-.work::before,
-.work.light::after {
-  content: none;
-  display: none;
-}
-
-.work:hover,
-.work:focus-visible {
-  border: 0;
-  box-shadow: none;
-  outline: none;
-}
-
-
-.work-thumb {
+.works .thumb {
   position: relative;
-  display: block;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 6px;
-  background: #0d0d11;
+  background: #111;
 }
-
-.work-media {
+.works .media {
   position: absolute;
   inset: 0;
-  background-color: #0d0d11;
-  background-image: var(--media, none);
-  background-size: contain;
-  background-repeat: no-repeat;
+  background-size: cover;
   background-position: center;
-  transition: transform 0.8s var(--ease);
+  transition: transform var(--move) var(--ease), opacity 0.5s var(--ease);
 }
-
-.work-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity 0.4s ease, transform 0.8s var(--ease);
-}
-
-.work.is-playing .work-video { opacity: 1; }
-
-/* Hover: a clear grow, and the video plays if the work has one. */
-.work:hover .work-media,
-.work:focus-visible .work-media,
-.work:hover .work-video,
-.work:focus-visible .work-video {
-  transform: scale(1.04);
-}
-
-.work-caption {
-  display: block;
-  margin-top: 10px;
-  color: #fff;
+.works .tile:hover .media { transform: scale(1.06); }
+.works .cap {
+  margin-top: 8px;
   font-size: 11px;
-  font-weight: 500;
   letter-spacing: 0.02em;
-}
-
-/* ---------- Cinema view (film-strip reference) ---------- */
-body.cinema-mode { background: #000; }
-body.cinema-mode::before { background: none; }
-
-
-.cinema {
-  position: relative;
-  padding: 0;
   color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Centred stage: a row of three film frames (previous, current, next) in perspective. */
-.cinema-stage {
+/* ---------- Cinematic view: one continuous ScreenX panorama ----------
+   Three panels (left wing / centre / right wing) sit side by side in one stage.
+   Each panel holds a "pano" that is the full stage width, offset so the three panels
+   show consecutive slices of the same picture. Widths in cqw keep the seams exact. */
+.works .cine { display: none; position: relative; background: #000; overflow: hidden; }
+.works.is-cinema .grid-wrap { display: none; }
+.works.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 0 48px; }
+
+.works .stage {
+  container-type: inline-size;
   position: relative;
-  height: min(60vh, 520px);
+  width: 84vw;
+  height: 55vh;
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
+  perspective: 1000px;
+  background: #000;
+  /* Curved screen silhouette. Four masks, intersected: the two ellipses bite an arc out of
+     the top and bottom (deepest in the middle), the two linear ones feather all four edges. */
+  -webkit-mask-image:
+    radial-gradient(ellipse 72% 20% at 50% 0%, transparent 58%, rgba(0, 0, 0, 0.55) 80%, #000 104%),
+    radial-gradient(ellipse 72% 20% at 50% 100%, transparent 58%, rgba(0, 0, 0, 0.55) 80%, #000 104%),
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 7%, #000 20%, #000 80%, rgba(0, 0, 0, 0.45) 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+          mask-image:
+    radial-gradient(ellipse 72% 20% at 50% 0%, transparent 58%, rgba(0, 0, 0, 0.55) 80%, #000 104%),
+    radial-gradient(ellipse 72% 20% at 50% 100%, transparent 58%, rgba(0, 0, 0, 0.55) 80%, #000 104%),
+    linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.45) 7%, #000 20%, #000 80%, rgba(0, 0, 0, 0.45) 93%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
 }
 
-.cinema-strip {
-  width: min(100%, 1100px);
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 560px) 1fr;
-  align-items: center;
-  gap: 2.5%;
-  perspective: 1600px;
-}
-
-/* A film frame: dark strip with light sprocket holes along the top and bottom edges. */
-.film {
-  position: relative;
-  padding: 22px 0;
-  background: #0b0b0b;
-  transition: opacity 0.6s ease, transform 0.8s var(--ease), filter 0.6s ease;
-}
-
-.film::before,
-.film::after {
+/* Soft vignette over the whole stage: darkens the outer edges into the room. */
+.works .stage::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 10px;
-  background: repeating-linear-gradient(90deg, #d8d2c4 0 12px, transparent 12px 24px);
-  opacity: 0.8;
+  inset: 0;
+  z-index: 6;
   pointer-events: none;
+  background: radial-gradient(ellipse 75% 85% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
 }
 
-.film::before { top: 6px; }
-.film::after { bottom: 6px; }
-
-.film-media {
+.works .panel {
   position: relative;
-  aspect-ratio: 16 / 9;
+  flex: 0 0 46cqw;
+  height: 100%;
   overflow: hidden;
-  background-color: #050505;
-  background-image: var(--media, none);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: center;
+  background: #000;
 }
+.works .panel.side { flex: 0 0 27cqw; }
 
-.film-main {
-  box-shadow: 0 40px 90px -30px rgba(255, 184, 107, 0.25);
-  z-index: 2;
-}
-
-/* Side frames curve back away from the viewer, and are dimmed. */
-.film-side {
-  opacity: 0.5;
-  filter: brightness(0.6);
-}
-
-.film-left { transform: rotateY(-26deg) scale(0.9); transform-origin: right center; }
-.film-right { transform: rotateY(26deg) scale(0.9); transform-origin: left center; }
-
-.cinema-video {
+/* Layers fill the panel; the pano inside is the full stage width. */
+.works .layer { position: absolute; inset: 0; overflow: hidden; }
+.works .pano { position: absolute; top: 0; height: 100%; width: 100cqw; }
+.works .img {
   position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.5s var(--ease);
+}
+
+/* Where each panel sits in the picture (its own left edge, negated). */
+.works .side.left .pano { left: -8px; }
+.works .panel.center .pano { left: -27cqw; }
+.works .side.right .pano { left: calc(-73cqw + 8px); }
+
+/* Left wing: sharp near the seam (right edge), blurred and dark toward the outer edge. */
+.works .side.left .sharp {
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+          mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+}
+.works .side.left .soft {
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+          mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+}
+/* Right wing: mirror image. */
+.works .side.right .sharp {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+          mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+}
+.works .side.right .soft {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+          mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+}
+
+.works .soft .img { filter: blur(24px) brightness(0.5); transform: scale(1.04); }
+.works .side.left .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+.works .side.right .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+
+/* Side panels curve toward the viewer at their outer edges (concave wrap). The inner edge
+   is the hinge, so it stays flush with the centre screen. */
+/* Each wing overlaps the centre by 8px and fades in across it, so no seam shows at the hinge.
+   The pano offsets below include the 8px so the picture stays continuous. */
+.works .panel.center { z-index: 1; }
+.works .panel.side { z-index: 2; }
+.works .side.left {
+  margin-right: -8px;
+  transform: rotateY(40deg);
+  transform-origin: right center;
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 8px);
+          mask-image: linear-gradient(to left, transparent, #000 8px);
+}
+.works .side.right {
+  margin-left: -8px;
+  transform: rotateY(-40deg);
+  transform-origin: left center;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8px);
+          mask-image: linear-gradient(to right, transparent, #000 8px);
+}
+
+/* Centre play / details icon. */
+.works .play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 3;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.works .play:hover { opacity: 1; background: #fff; color: #000; }
+
+/* Minimal bottom bar: counter and title on the left, previous/next arrows on the right. */
+.works .cine-bar {
+  position: relative;
+  z-index: 7;
+  width: 84vw;
+  margin-top: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.works .cine-info { display: flex; align-items: baseline; gap: 14px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+.works .cine-info .cur-title { color: var(--text); font-size: 12px; letter-spacing: 0; }
+
+.works .cine-nav { display: flex; gap: 10px; }
+.works .arrow {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.works .arrow:hover { background: #fff; color: #000; }
+
+/* ---------- Project viewer (Behance-style modal) ----------
+   The dialog covers the whole viewport; .viewer-scroll scrolls inside it, so the close
+   button stays put and the gallery underneath keeps its filter, view and slide. */
+html.modal-open { overflow: hidden; }
+.works dialog.viewer {
+  position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
-}
-
-/* Arrow controls at the stage edges. */
-.cinema-btn {
-  position: absolute;
-  top: 50%;
-  z-index: 3;
-  width: 44px;
-  height: 44px;
-  margin-top: -22px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(0, 0, 0, 0.35);
-  color: #fff;
-  font-size: 16px;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: background 0.3s ease, border-color 0.3s ease;
-}
-
-.cinema-prev { left: 2%; }
-.cinema-forward { right: 2%; }
-
-.cinema-btn:hover {
-  background: #fff;
-  color: #000;
-  border-color: #fff;
-}
-
-/* Small caption centred below the strip. */
-.cinema-caption {
-  margin-top: 28px;
-  text-align: center;
-}
-
-.cinema-cat {
-  margin: 0 0 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.6;
-}
-
-.cinema-title {
+  max-width: none;
+  max-height: none;
   margin: 0;
-  font-size: clamp(14px, 1.5vw, 18px);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
 }
-
-.cinema-count {
-  margin: 10px 0 0;
-  font-size: 11px;
-  opacity: 0.5;
-  font-variant-numeric: tabular-nums;
+.works dialog.viewer[open] { animation: fade-in 0.35s var(--ease); }
+.works dialog.viewer::backdrop { background: rgba(0, 0, 0, 0.9); }
+.works dialog.viewer.is-closing { animation: fade-out 0.25s var(--ease) forwards; }
+.works .viewer-scroll { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 56px 24px; }
+.works .viewer-sheet { max-width: 1200px; margin: 0 auto; background: #0b0b0e; outline: none; }
+.works dialog.viewer[open] .viewer-sheet { animation: rise 0.45s var(--ease); }
+.works .viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 24px;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
 }
+.works .viewer-close:hover { background: #fff; color: #000; }
 
-@media (max-width: 900px) {
-  .cinema-strip { grid-template-columns: 0 minmax(0, 1fr) 0; }
-  .film-side { display: none; }
+.works .viewer-head { padding: 52px 48px 40px; }
+.works .viewer-cat { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.works .viewer-head h2 { margin: 10px 0 8px; font-size: clamp(22px, 3.2vw, 34px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+.works .viewer-sub { margin: 0; font-size: 14px; color: #b9b9c2; line-height: 1.6; }
+
+.works .shot { margin: 0; }
+.works .shot img, .works .shot video { display: block; width: 100%; height: auto; }
+.works .shot img, .works .shot .missing { background: #111; }
+.works .shot img { min-height: 120px; }
+.works .shot .missing { aspect-ratio: 16 / 9; display: grid; place-items: center; color: var(--muted); }
+.works .shot figcaption { padding: 10px 48px 26px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.works .viewer-empty { margin: 0 48px; padding: 64px 0; border-top: 1px solid var(--line); text-align: center; color: var(--muted); }
+
+.works .viewer-foot { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 32px; margin: 0 48px; padding: 40px 0 56px; border-top: 1px solid var(--line); }
+.works .viewer-foot h3 { margin: 0 0 12px; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.works .tool-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.works .tool-list li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; }
+.works .viewer-notes { margin: 0; color: #b9b9c2; line-height: 1.8; white-space: pre-line; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise { from { transform: translateY(28px); } }
+@media (prefers-reduced-motion: reduce) {
+  .works dialog.viewer[open], .works dialog.viewer[open] .viewer-sheet { animation: none; }
+  .works dialog.viewer.is-closing { animation-duration: 0.01s; }
 }
 
 @media (max-width: 640px) {
-  .view-toggle { margin-left: 0; }
-  .bento { gap: 36px 16px; }
-  .cinema-stage { height: auto; padding: 24px 0; }
-  .cinema-btn { top: auto; bottom: -58px; margin-top: 0; }
-  .cinema-prev { left: 30%; }
-  .cinema-forward { right: 30%; }
-  .cinema-caption { margin-top: 84px; }
+  .works .grid-wrap { padding: 16px 16px 80px; }
+  .works .row { gap: 0 8px; margin-bottom: 36px; }
+  .works .cap { font-size: 10px; }
+  .works .side { display: none; }
+  .works .panel.center { flex: 0 0 92cqw; }
+  .works .panel.center .pano { left: -4cqw; }
+  .works .stage { width: 100%; height: 42vh; }
+  .works .viewer-scroll { padding: 56px 0 0; }
+  .works .viewer-close { right: 12px; top: 10px; }
+  .works .viewer-head { padding: 28px 16px 24px; }
+  .works .shot figcaption { padding: 8px 16px 20px; }
+  .works .viewer-empty { margin: 0 16px; }
+  .works .viewer-foot { grid-template-columns: 1fr; margin: 0 16px; padding: 28px 0 40px; }
+  .works .cine-bar { width: 100%; padding: 0 16px; }
 }

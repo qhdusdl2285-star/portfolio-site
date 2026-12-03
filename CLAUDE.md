@@ -15,37 +15,39 @@ python -m http.server 8000
 ## 파일 구조
 
 ```
-index.html      홈(표지): 점 격자 캔버스(cover.js) + 분야 롤러(roller.js)
+index.html      홈: 왼쪽 정렬·세로 중앙 표지(스크롤로 키워드 전환) + 그 아래 갤러리 섹션
 about.html      소개: 분야별 카드 (문구는 전부 i18n.js 사전에 있음)
-gallery.html    작품 갤러리: 그리드/시네마틱 보기, 필터, 상세 다이얼로그 (CSS·JS 인라인)
+gallery.html    갤러리 단독 페이지 (헤더 + 공유 갤러리)
 contact.html    문의: 폼(백엔드 없음) + 이메일 링크
 content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데이터 소스)
 css/header.css  공통 헤더(내비·언어 전환), 4개 페이지 모두 로드
 css/style.css   헤더를 제외한 공통 스타일(index/about/contact)
-css/gallery.css 이전 갤러리 전용 (현재 어떤 페이지도 참조하지 않음)
+css/gallery.css 갤러리 스타일 (index·gallery 공유, 모두 .works 아래로 한정)
 js/i18n.js      다국어(ko/en/zh) 사전과 적용 로직. <head>에서 동기 로드
 js/main.js      공통: 모바일 메뉴, 스포트라이트/리플 효과, 이메일 주입, 문의 폼
 js/cover.js     홈 표지 캔버스 애니메이션
-js/roller.js    홈 분야 롤러 (마지막 li는 첫 항목 복제본: 이음새 없는 루프용)
-js/gallery.js   이전 갤러리: content.json → 렌더링 (현재 어떤 페이지도 참조하지 않음)
+js/home.js      홈: 스크롤 진행도로 키워드 전환, '작품 보기' 부드러운 스크롤
+js/gallery.js   갤러리 마크업·렌더링·상세 뷰어 (index·gallery 공유)
 works/          실제 작품 이미지 (content.json이 참조)
 images/         work1~9.png: 프로토타입 전용 샘플 (아래 참고)
 prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 링크 안 됨)
 ```
 
-## 갤러리 (gallery.html)
+## 갤러리 (index.html · gallery.html 공유)
 
-`prototype/gallery.html`의 디자인으로 교체한 단일 파일입니다. CSS와 JS가 인라인이고 `style.css`, `main.js`는 쓰지 않습니다. 헤더만 공통 `css/header.css`를 씁니다.
-
-- 작품은 `content.json`에서 읽고, `js/i18n.js`로 다국어를 처리합니다. `langchange` 이벤트가 오면 필터·카드를 다시 그립니다.
-- 헤더 마크업은 다른 페이지와 같고, 모바일 메뉴 토글은 인라인 스크립트에 있습니다(main.js를 안 쓰기 때문).
-- content.json의 `video` 필드는 지원하지 않습니다(이전 갤러리에는 있었음).
-- `js/gallery.js`, `css/gallery.css`는 이전 갤러리용이며 참조되지 않습니다.
+- `[data-works]` 요소에 `js/gallery.js`가 마크업을 넣고 `content.json`으로 채웁니다. 스타일은 `css/gallery.css`입니다. 갤러리를 고칠 때는 이 두 파일만 고치면 두 페이지에 반영됩니다.
+- `style.css`와 같이 쓰므로 선택자는 `.works` 아래로 한정하고, 그리드 카드 클래스는 `.tile`입니다(`.card`는 소개 페이지가 씀).
+- `js/i18n.js` 다음에 `defer`로 로드해야 삽입한 `data-i18n` 요소가 번역됩니다.
+- content.json의 `works[].video` 필드(대표 영상)는 지원하지 않습니다. 상세 화면의 `details` 영상은 지원합니다.
 - `prototype/gallery.html`은 샘플 데이터를 쓰는 원본 실험 파일로 남아 있습니다.
+
+## 홈 (index.html)
+
+- `.hero`는 화면보다 150vh 높고, 안의 `.cover`가 sticky로 고정됩니다. `js/home.js`가 이 구간의 스크롤 진행도를 3등분해 `.keywords li.is-active`를 옮깁니다. 자동 애니메이션은 없습니다(배경 점 캔버스 제외).
 
 ## 상세 화면 (프로젝트 뷰어)
 
-- `gallery.html`의 전체 화면 `<dialog class="viewer">`입니다. 제목 → `details` 컷(세로 나열, 번호 캡션) → 툴·작업 노트 순서입니다.
+- `js/gallery.js`가 만드는 전체 화면 `<dialog class="viewer">`입니다. 제목 → `details` 컷(세로 나열, 번호 캡션) → 툴·작업 노트 순서입니다.
 - 대표 컷(`image`)은 상세 화면에 다시 넣지 않습니다. `details`에는 다른 컷만 넣으세요.
 - 닫기: ✕ 버튼, 바깥 어두운 영역 클릭, ESC. 뒤 화면의 필터·보기·슬라이드 상태는 유지됩니다.
 - 추가 컷 이미지는 `works/<작품>/`에 JPG로 둡니다(`works/space-crate/`는 `images/` PNG를 변환한 것).
@@ -82,13 +84,13 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ### 읽는 쪽
 
-- `gallery.html`의 인라인 스크립트가 `content.json`을 가져와(`cache: "no-store"`) 필터, 그리드, 시네마틱 보기, 상세 다이얼로그를 만듭니다.
+- `js/gallery.js`가 `content.json`을 가져와(`cache: "no-store"`) 필터, 그리드, 시네마틱 보기, 상세 다이얼로그를 만듭니다.
 - `main.js`는 `[data-email]` 요소에 `contact.email`을 넣습니다. HTML에는 같은 주소가 fallback으로 하드코딩되어 있습니다.
 
 ### 쓰는 쪽
 
 - 웹 편집기(edit.html)는 삭제했습니다. 작품 추가·수정은 content.json과 `works/` 이미지를 직접 고쳐서 커밋합니다.
-- 카테고리를 추가하려면 `gallery.html`의 `CATS` 배열과 i18n.js의 `filter_*` 키를 함께 고쳐야 합니다.
+- 카테고리를 추가하려면 `js/gallery.js`의 `CATS` 배열과 i18n.js의 `filter_*` 키를 함께 고쳐야 합니다.
 
 ## 다국어 (i18n.js)
 
@@ -122,9 +124,9 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=8`, `i18n.js?v=4`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=10`, `i18n.js?v=4`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`는 현재 버전 쿼리가 없습니다.
 - 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 마크업을 바꿀 때는 4개 페이지를 모두 고치고, 스타일은 `css/header.css`에서 고치세요.
-- `prefers-reduced-motion`을 존중합니다(cover, roller, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
+- `prefers-reduced-motion`을 존중합니다(cover, 홈 스크롤, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
 - 문의 폼은 실제로 전송하지 않습니다(`form_sent` 메시지만 표시).
 - about 페이지 문구 일부와 작품 3~6은 아직 임시(placeholder) 내용입니다.

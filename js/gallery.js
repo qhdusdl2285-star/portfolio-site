@@ -1,317 +1,477 @@
+/* Works gallery used by index.html and gallery.html. Renders into the [data-works] element
+   and fills it from content.json. Load with defer, after js/i18n.js. */
 (function () {
   "use strict";
 
-  // Works come from content.json, so the grid can be edited without touching code.
+  var root = document.querySelector("[data-works]");
+  if (!root) return;
+
+  // i18n.js translates the data-i18n elements once the document is ready.
+  root.innerHTML = `
+  <div class="controls">
+    <div class="filters" id="filters" role="group" aria-label="분야 필터"></div>
+    <div class="view-group" role="group" aria-label="보기 방식">
+      <button class="view" type="button" data-view="grid" aria-pressed="true" data-i18n="view_grid">그리드</button>
+      <button class="view" type="button" data-view="cinema" aria-pressed="false" data-i18n="view_cinema">시네마</button>
+    </div>
+  </div>
+
+    <section class="grid-wrap" id="grid-wrap" aria-label="그리드 보기">
+      <div id="grid"></div>
+    </section>
+
+    <section class="cine" id="cine" aria-label="시네마틱 보기">
+      <div class="stage" id="stage">
+        <div class="panel side left" id="side-left">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
+        </div>
+
+        <div class="panel center" id="screen">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <button class="play" type="button" id="play-btn" aria-label="작품 상세 보기">▶</button>
+        </div>
+
+        <div class="panel side right" id="side-right">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
+        </div>
+      </div>
+
+      <div class="cine-bar">
+        <div class="cine-info">
+          <span id="counter">1 / 1</span>
+          <span class="cur-title" id="cur-title"></span>
+        </div>
+        <div class="cine-nav" id="cine-nav">
+          <button class="arrow" type="button" id="prev" aria-label="이전 작품">←</button>
+          <button class="arrow" type="button" id="next" aria-label="다음 작품">→</button>
+        </div>
+      </div>
+    </section>
+
+  <dialog class="viewer" id="detail" aria-labelledby="detail-title">
+    <button class="viewer-close" type="button" id="detail-close" aria-label="닫기">✕</button>
+    <div class="viewer-scroll" id="detail-scroll">
+      <article class="viewer-sheet" id="detail-sheet" tabindex="-1">
+        <header class="viewer-head">
+          <div class="viewer-cat" id="detail-cat"></div>
+          <h2 id="detail-title"></h2>
+          <p class="viewer-sub" id="detail-sub"></p>
+        </header>
+        <div id="detail-shots"></div>
+        <footer class="viewer-foot">
+          <section id="detail-tools-block">
+            <h3 data-i18n="tools_label">사용 툴</h3>
+            <ul class="tool-list" id="detail-tools"></ul>
+          </section>
+          <section>
+            <h3 data-i18n="notes_label">작업 노트</h3>
+            <p class="viewer-notes" id="detail-notes"></p>
+          </section>
+        </footer>
+      </article>
+    </div>
+  </dialog>
+  `;
+
+  // Works come from content.json; edit that file to add or change works.
   var DATA_URL = "content.json";
+  var CATS = ["ui", "engine", "level", "3d"];
+  var FALLBACK = "#16161c"; // dark background for frames without a usable photo
+  var ITEMS = []; // raw entries from content.json
+  var WORKS = []; // the same entries with text in the current language
 
-  var bento = document.getElementById("bento");
-  var filterButtons = document.querySelectorAll(".filter-btn");
-  var viewButtons = document.querySelectorAll("[data-view]");
-  var cinema = document.getElementById("cinema");
-  var cinemaMedia = document.getElementById("cinema-media");
-  var cinemaVideo = document.getElementById("cinema-video");
-  var filmPrev = document.getElementById("film-prev");
-  var filmNext = document.getElementById("film-next");
-  var filmPrevMedia = document.getElementById("film-prev-media");
-  var filmNextMedia = document.getElementById("film-next-media");
-  var cinemaCat = document.getElementById("cinema-cat");
-  var cinemaTitle = document.getElementById("cinema-title");
-  var cinemaCount = document.getElementById("cinema-count");
-  var cinemaPrev = document.getElementById("cinema-prev");
-  var cinemaForward = document.getElementById("cinema-forward");
-  var dialog = document.getElementById("case-dialog");
-  var closeBtn = document.getElementById("case-close");
-  var caseMedia = document.getElementById("case-media");
-  var caseCat = document.getElementById("case-cat");
-  var caseTitle = document.getElementById("case-title");
-  var caseDesc = document.getElementById("case-desc");
-
-  var works = [];          // all .work elements, in order
-  var currentFilter = "all";
-  var currentView = "grid";
-  var visible = [];        // works that pass the current filter
-  var cinemaIndex = 0;
-
-  // ---------- Text helpers ----------
-  function tr(key) {
-    return window.BB_I18N ? window.BB_I18N.t(key) : key;
-  }
-
-  function currentLang() {
-    return window.BB_I18N ? window.BB_I18N.lang : "ko";
-  }
+  function tr(key) { return window.BB_I18N.t(key); }
 
   // Pick the text for the current language, falling back to Korean.
+  // A plain string is used as it is in every language.
   function pick(obj) {
     if (!obj) return "";
-    return obj[currentLang()] || obj.ko || "";
+    if (typeof obj === "string") return obj;
+    return obj[window.BB_I18N.lang] || obj.ko || "";
   }
 
-  function titleOf(work) { return pick(work._item.title); }
-  function descOf(work) { return pick(work._item.desc); }
-  function catOf(work) { return tr("cat_" + work._item.cat); }
+  function localize() {
+    WORKS = ITEMS.map(function (p) {
+      return {
+        cat: p.cat,
+        title: pick(p.title),
+        desc: pick(p.desc),
+        subtitle: pick(p.subtitle),
+        description: pick(p.description),
+        tools: p.tools || [],
+        details: (p.details || []).map(function (d) {
+          return { type: d.type, src: d.src, poster: d.poster, caption: pick(d.caption) };
+        }),
+        // Photo covers the frame; the dark colour underneath shows if the file is missing.
+        bg: p.image
+          ? 'url("' + p.image + '") center / cover no-repeat, ' + FALLBACK
+          : p.gradient || FALLBACK
+      };
+    });
+  }
 
-  // ---------- Media helpers ----------
-  // Paint a work's picture (image or gradient) onto any element with the .work-media look.
-  function paint(el, item) {
-    if (item.image) {
-      el.style.backgroundImage = 'url("' + item.image + '")';
-      el.style.removeProperty("--media");
-    } else {
-      el.style.backgroundImage = "";
-      el.style.setProperty("--media", item.gradient || "none");
+  var COLS = 5;
+  // Blur by grid distance d (in cards): neighbours stay nearly sharp, 2+ cards away gets strong blur.
+  var NEAR_BLUR = 1.5;   // d < 1.5  (directly adjacent, incl. diagonal)
+  var FAR_BLUR_MIN = 6;  // d >= 2
+  var FAR_BLUR_MAX = 8;  // cap
+  var HOVER_FR = 1.8;    // hovered column's share inside its row
+
+  var filter = "all";
+  var view = "grid";
+  var visible = [];
+  var idx = 0;
+
+  var grid = document.getElementById("grid");
+  var filtersEl = document.getElementById("filters");
+
+  function bgOf(item) { return item.bg || "#111"; }
+
+  // ---------- Filters ----------
+  function buildFilters() {
+    var keys = ["all"].concat(CATS);
+    filtersEl.innerHTML = "";
+    keys.forEach(function (key) {
+      var count = key === "all" ? WORKS.length : WORKS.filter(function (w) { return w.cat === key; }).length;
+      var btn = document.createElement("button");
+      btn.className = "filter";
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", String(key === filter));
+      btn.textContent = tr(key === "all" ? "filter_all" : "filter_" + key);
+      var sup = document.createElement("sup");
+      sup.textContent = count;
+      btn.appendChild(sup);
+      btn.addEventListener("click", function () {
+        filter = key;
+        idx = 0;
+        refresh();
+      });
+      filtersEl.appendChild(btn);
+    });
+  }
+
+  function syncFilterButtons() {
+    var keys = ["all"].concat(CATS);
+    Array.prototype.forEach.call(filtersEl.children, function (btn, i) {
+      btn.setAttribute("aria-pressed", String(keys[i] === filter));
+    });
+  }
+
+  // ---------- Grid (rows of COLS cards so the hover push stays inside a row) ----------
+  function buildGrid() {
+    grid.innerHTML = "";
+    visible = WORKS.filter(function (w) { return filter === "all" || w.cat === filter; });
+
+    for (var start = 0, r = 0; start < visible.length; start += COLS, r++) {
+      var row = document.createElement("div");
+      row.className = "row";
+      visible.slice(start, start + COLS).forEach(function (item, c) {
+        var listIndex = start + c;
+        var card = document.createElement("button");
+        card.className = "tile";
+        card.type = "button";
+        card.dataset.r = r;
+        card.dataset.c = c;
+        card.dataset.i = listIndex;
+
+        var thumb = document.createElement("div");
+        thumb.className = "thumb";
+        var media = document.createElement("div");
+        media.className = "media";
+        media.style.background = bgOf(item);
+        thumb.appendChild(media);
+
+        var cap = document.createElement("div");
+        cap.className = "cap";
+        cap.textContent = item.title;
+
+        card.appendChild(thumb);
+        card.appendChild(cap);
+        card.addEventListener("click", function () {
+          openDetail(listIndex);
+        });
+        row.appendChild(card);
+      });
+      grid.appendChild(row);
     }
   }
 
-  // ---------- Build the grid from data ----------
-  function buildWorks(items) {
-    bento.innerHTML = "";
-
-    works = items.map(function (item) {
-      var btn = document.createElement("button");
-      btn.className = "work light";
-      btn.type = "button";
-      btn.setAttribute("data-cat", item.cat);
-      btn._item = item;
-
-      var thumb = document.createElement("span");
-      thumb.className = "work-thumb";
-      var media = document.createElement("span");
-      media.className = "work-media";
-      media.setAttribute("aria-hidden", "true");
-      paint(media, item);
-      thumb.appendChild(media);
-
-      var caption = document.createElement("span");
-      caption.className = "work-caption";
-
-      btn.appendChild(thumb);
-      btn.appendChild(caption);
-      bento.appendChild(btn);
-
-      if (item.video) {
-        var el = document.createElement("video");
-        el.className = "work-video";
-        el.muted = true;
-        el.loop = true;
-        el.playsInline = true;
-        el.preload = "none";
-        el.src = item.video;
-        thumb.appendChild(el);
-
-        // Hover plays the video; leaving pauses it and returns to the still.
-        btn.addEventListener("pointerenter", function () {
-          btn.classList.add("is-playing");
-          el.play().catch(function () {});
-        });
-        btn.addEventListener("pointerleave", function () {
-          el.pause();
-          btn.classList.remove("is-playing");
-        });
-      }
-
-      // Distance blur: the farther a card is from the hovered one, the softer it gets.
-      btn.addEventListener("pointerenter", function () { applyBlur(btn); });
-      btn.addEventListener("click", function () { openDetail(btn); });
-
-      return btn;
-    });
-
-    refreshTexts();
-    updateCounts();
-    applyFilter();
-  }
-
-  // Captions and category labels follow the selected language.
-  function refreshTexts() {
-    works.forEach(function (work) {
-      work.querySelector(".work-caption").textContent = titleOf(work);
-    });
-  }
-
-  function updateCounts() {
-    filterButtons.forEach(function (btn) {
-      var key = btn.getAttribute("data-filter");
-      var count = key === "all"
-        ? works.length
-        : works.filter(function (w) { return w.getAttribute("data-cat") === key; }).length;
-      var sup = btn.querySelector(".filter-count");
-      if (sup) sup.textContent = String(count);
-    });
-  }
-
-  // ---------- Distance blur ----------
-  var BLUR_PER_PX = 1 / 110; // blur added per pixel of distance between card centres
-  var BLUR_MAX = 6;          // px
-
-  function centreOf(el) {
-    var r = el.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
-
+  // Blur and fade cards by how far they are from the hovered one (in grid steps).
   function applyBlur(hovered) {
-    var c = centreOf(hovered);
-    works.forEach(function (w) {
-      if (w.hidden) return;
-      if (w === hovered) {
-        w.style.filter = "none";
+    var r0 = +hovered.dataset.r;
+    var c0 = +hovered.dataset.c;
+    grid.querySelectorAll(".tile").forEach(function (card) {
+      var d = Math.hypot(+card.dataset.r - r0, +card.dataset.c - c0);
+      if (d === 0) {
+        card.style.filter = "none";
+        card.style.opacity = "1";
         return;
       }
-      var p = centreOf(w);
-      var d = Math.hypot(p.x - c.x, p.y - c.y);
-      var b = Math.min(d * BLUR_PER_PX, BLUR_MAX);
-      w.style.filter = b > 0.2 ? "blur(" + b.toFixed(2) + "px)" : "none";
+      var b = d < 1.5
+        ? NEAR_BLUR
+        : Math.min(FAR_BLUR_MIN + (d - 2) * 1, FAR_BLUR_MAX);
+      var o = Math.max(0.4, 1 - d * 0.15);
+      card.style.filter = "blur(" + b.toFixed(2) + "px)";
+      card.style.opacity = o.toFixed(2);
     });
   }
 
   function clearBlur() {
-    works.forEach(function (w) { w.style.filter = ""; });
-  }
-
-  bento.addEventListener("pointerleave", clearBlur);
-
-  // ---------- Filters ----------
-  function applyFilter() {
-    works.forEach(function (work) {
-      var match = currentFilter === "all" || work.getAttribute("data-cat") === currentFilter;
-      work.hidden = !match;
+    grid.querySelectorAll(".tile").forEach(function (card) {
+      card.style.filter = "";
+      card.style.opacity = "";
     });
-    visible = works.filter(function (work) { return !work.hidden; });
-    if (cinemaIndex >= visible.length) cinemaIndex = 0;
-    if (currentView === "cinema") renderCinema();
   }
 
-  filterButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      currentFilter = btn.getAttribute("data-filter");
-      filterButtons.forEach(function (other) {
-        other.setAttribute("aria-pressed", String(other === btn));
-      });
-      applyFilter();
+  // Hovered card's column in its row gets a larger share; the others in that row shrink.
+  function setRowHover(card) {
+    var row = card.parentElement;
+    var hoveredCol = +card.dataset.c;
+    var cols = [];
+    for (var i = 0; i < COLS; i++) {
+      cols.push("minmax(0, " + (i === hoveredCol ? HOVER_FR : 1) + "fr)");
+    }
+    row.style.gridTemplateColumns = cols.join(" ");
+  }
+
+  function clearRowHover() {
+    grid.querySelectorAll(".row").forEach(function (row) {
+      row.style.gridTemplateColumns = "";
+    });
+  }
+
+  // Full reset: every card back to size, position, sharpness and full opacity.
+  function resetAll() {
+    clearBlur();
+    clearRowHover();
+  }
+
+  // Hovering a card: reset the other rows (so no stale expansion stays), then apply this card's effect.
+  grid.addEventListener("pointerover", function (e) {
+    var card = e.target.closest ? e.target.closest(".tile") : null;
+    if (!card) return;
+    grid.querySelectorAll(".row").forEach(function (row) {
+      if (row !== card.parentElement) row.style.gridTemplateColumns = "";
+    });
+    applyBlur(card);
+    setRowHover(card);
+  });
+
+  // Leaving a card to anything outside the grid, or leaving the grid itself, resets everything.
+  grid.querySelectorAll(".tile").forEach(function (card) {
+    card.addEventListener("pointerleave", function (e) {
+      var next = e.relatedTarget;
+      if (!next || !next.closest || !next.closest(".tile")) resetAll();
     });
   });
 
-  // ---------- Cinema view (film strip) ----------
-  function stopCinemaVideo() {
-    cinemaVideo.pause();
-    cinemaVideo.removeAttribute("src");
-    cinemaVideo.hidden = true;
+  grid.addEventListener("pointerleave", resetAll);
+
+  // Safety net: if the pointer is anywhere outside the grid, nothing stays hovered.
+  document.addEventListener("pointermove", function (e) {
+    if (!e.target.closest || !e.target.closest("#grid")) resetAll();
+  });
+
+  // ---------- Cinematic ----------
+  // Every [data-pano] element shows the same picture, sliced by its panel's position.
+  var panoImgs = document.querySelectorAll("[data-pano]");
+
+  // Cross-fade a picture layer to a new background: fade out, swap, fade in.
+  function crossFade(el, bg) {
+    clearTimeout(el._fadeTimer);
+    el.style.opacity = "0";
+    el._fadeTimer = setTimeout(function () {
+      el.style.background = bg;
+      el.style.opacity = "1";
+    }, 260);
   }
 
   function renderCinema() {
-    if (!visible.length) return;
     var n = visible.length;
-    var work = visible[cinemaIndex];
-    var item = work._item;
-    var prev = visible[(cinemaIndex - 1 + n) % n];
-    var next = visible[(cinemaIndex + 1) % n];
+    if (!n) return;
+    idx = ((idx % n) + n) % n;
 
-    stopCinemaVideo();
-    paint(cinemaMedia, item);
-    paint(filmPrevMedia, prev._item);
-    paint(filmNextMedia, next._item);
+    var item = visible[idx];
 
-    // Side frames only make sense when there is more than one work.
-    filmPrev.hidden = n < 2;
-    filmNext.hidden = n < 2;
+    panoImgs.forEach(function (el) { crossFade(el, bgOf(item)); });
 
-    if (item.video) {
-      cinemaVideo.src = item.video;
-      cinemaVideo.hidden = false;
-      cinemaVideo.play().catch(function () {});
-    }
-
-    cinemaCat.textContent = catOf(work);
-    cinemaTitle.textContent = titleOf(work);
-    cinemaCount.textContent = (cinemaIndex + 1) + " / " + n;
+    document.getElementById("counter").textContent = (idx + 1) + " / " + n;
+    document.getElementById("cur-title").textContent = item.title;
+    document.getElementById("side-left").hidden = n < 2;
+    document.getElementById("side-right").hidden = n < 2;
+    document.getElementById("cine-nav").hidden = n < 2;
   }
 
   function step(delta) {
-    if (!visible.length) return;
-    cinemaIndex = (cinemaIndex + delta + visible.length) % visible.length;
+    idx += delta;
     renderCinema();
   }
 
-  function setView(mode) {
-    currentView = mode;
-    viewButtons.forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-view") === mode));
-    });
-
-    var isCinema = mode === "cinema";
-    bento.hidden = isCinema;
-    cinema.hidden = !isCinema;
-    document.body.classList.toggle("cinema-mode", isCinema);
-
-    if (isCinema) {
-      cinemaIndex = 0;
-      renderCinema();
-    } else {
-      stopCinemaVideo();
-    }
-  }
-
-  viewButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setView(btn.getAttribute("data-view"));
-    });
-  });
-
-  cinemaPrev.addEventListener("click", function () { step(-1); });
-  cinemaForward.addEventListener("click", function () { step(1); });
+  document.getElementById("prev").addEventListener("click", function () { step(-1); });
+  document.getElementById("next").addEventListener("click", function () { step(1); });
+  document.getElementById("side-left").addEventListener("click", function () { step(-1); });
+  document.getElementById("side-right").addEventListener("click", function () { step(1); });
+  document.getElementById("play-btn").addEventListener("click", function () { openDetail(idx); });
 
   document.addEventListener("keydown", function (e) {
-    if (currentView !== "cinema" || (dialog && dialog.open)) return;
+    if (view !== "cinema" || dialog.open) return;
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
   });
 
-  // ---------- Detail dialog (grid click) ----------
-  function openDetail(work) {
-    if (!dialog || !dialog.showModal) return;
-    var item = work._item;
-    if (item.image) {
-      caseMedia.setAttribute("style", "background: #0d0d11 url('" + item.image + "') center / contain no-repeat;");
+  // ---------- Project viewer ----------
+  var dialog = document.getElementById("detail");
+  var scroller = document.getElementById("detail-scroll");
+  var sheet = document.getElementById("detail-sheet");
+  var shots = document.getElementById("detail-shots");
+  var closeTimer = 0;
+
+  function byId(id) { return document.getElementById(id); }
+
+  // One extra cut or breakdown step: an image, or a video when type is "video".
+  function buildShot(d, number) {
+    var fig = document.createElement("figure");
+    fig.className = "shot";
+    var media;
+    if (d.type === "video") {
+      media = document.createElement("video");
+      media.controls = true;
+      media.playsInline = true;
+      media.preload = "metadata";
+      if (d.poster) media.poster = d.poster;
+      media.setAttribute("aria-label", d.caption);
     } else {
-      caseMedia.setAttribute("style", "background: " + (item.gradient || "#0d0d11") + ";");
+      media = document.createElement("img");
+      media.loading = "lazy";
+      media.decoding = "async";
+      media.alt = d.caption;
     }
-    caseCat.textContent = catOf(work);
-    caseTitle.textContent = titleOf(work);
-    caseDesc.textContent = descOf(work);
-    dialog.showModal();
+    media.addEventListener("error", function () {
+      var box = document.createElement("div");
+      box.className = "missing";
+      box.textContent = tr("media_missing");
+      media.replaceWith(box);
+    });
+    media.src = d.src;
+    fig.appendChild(media);
+
+    var cap = document.createElement("figcaption");
+    var label = (number < 10 ? "0" : "") + number;
+    cap.textContent = d.caption ? label + " / " + d.caption : label;
+    fig.appendChild(cap);
+    return fig;
   }
 
-  if (closeBtn && dialog) {
-    closeBtn.addEventListener("click", function () {
-      dialog.close();
-    });
+  function openDetail(i) {
+    var item = visible[i];
+    if (!item) return;
+    byId("detail-cat").textContent = tr("filter_" + item.cat);
+    byId("detail-title").textContent = item.title;
+    byId("detail-sub").textContent = item.subtitle || item.desc;
+    byId("detail-notes").textContent = item.description || item.desc;
 
-    dialog.addEventListener("click", function (e) {
-      var rect = dialog.getBoundingClientRect();
-      var inside =
-        e.clientX >= rect.left && e.clientX <= rect.right &&
-        e.clientY >= rect.top && e.clientY <= rect.bottom;
-      if (!inside) dialog.close();
+    shots.innerHTML = "";
+    item.details.forEach(function (d, n) { shots.appendChild(buildShot(d, n + 1)); });
+    if (!item.details.length) {
+      var empty = document.createElement("p");
+      empty.className = "viewer-empty";
+      empty.textContent = tr("details_empty");
+      shots.appendChild(empty);
+    }
+
+    var tools = byId("detail-tools");
+    tools.innerHTML = "";
+    item.tools.forEach(function (name) {
+      var li = document.createElement("li");
+      li.textContent = name;
+      tools.appendChild(li);
     });
+    // Keep the column so the notes stay aligned, but hide an empty tool heading.
+    byId("detail-tools-block").style.visibility = item.tools.length ? "" : "hidden";
+
+    document.documentElement.classList.add("modal-open");
+    dialog.showModal();
+    scroller.scrollTop = 0;
+    sheet.focus({ preventScroll: true });
+  }
+
+  function closeDetail() {
+    if (!dialog.open || closeTimer) return;
+    dialog.classList.add("is-closing");
+    closeTimer = setTimeout(function () { dialog.close(); }, 250);
+  }
+
+  dialog.addEventListener("close", function () {
+    clearTimeout(closeTimer);
+    closeTimer = 0;
+    dialog.classList.remove("is-closing");
+    document.documentElement.classList.remove("modal-open");
+    shots.innerHTML = ""; // also stops any playing video
+  });
+
+  byId("detail-close").addEventListener("click", closeDetail);
+  // ESC fires "cancel": close with the same fade.
+  dialog.addEventListener("cancel", function (e) {
+    e.preventDefault();
+    closeDetail();
+  });
+  // A click on the dark area around the sheet closes the viewer.
+  scroller.addEventListener("click", function (e) {
+    if (e.target === scroller) closeDetail();
+  });
+
+  // ---------- View switch ----------
+  function setView(mode) {
+    view = mode;
+    root.classList.toggle("is-cinema", mode === "cinema");
+    document.querySelectorAll(".view").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.view === mode));
+    });
+    if (mode === "cinema") {
+      resetAll();
+      renderCinema();
+    }
+  }
+
+  document.querySelectorAll(".view").forEach(function (btn) {
+    btn.addEventListener("click", function () { setView(btn.dataset.view); });
+  });
+
+  function refresh() {
+    syncFilterButtons();
+    buildGrid();
+    if (view === "cinema") renderCinema();
+  }
+
+  function rebuild() {
+    localize();
+    buildFilters();
+    buildGrid();
+    if (view === "cinema") renderCinema();
+    if (dialog.open) dialog.close();
   }
 
   // Re-render texts when the language changes.
-  document.addEventListener("langchange", function () {
-    refreshTexts();
-    if (currentView === "cinema") renderCinema();
-  });
+  document.addEventListener("langchange", rebuild);
 
-  // ---------- Load ----------
+  setView("grid");
   fetch(DATA_URL, { cache: "no-store" })
     .then(function (res) {
       if (!res.ok) throw new Error("content.json " + res.status);
       return res.json();
     })
     .then(function (data) {
-      buildWorks(data.works || []);
+      ITEMS = data.works || [];
+      rebuild();
     })
     .catch(function (err) {
       console.error(err);
-      bento.textContent = "작품 목록을 불러오지 못했습니다.";
+      grid.innerHTML = "";
+      var p = document.createElement("p");
+      p.className = "notice";
+      p.textContent = tr("load_failed");
+      grid.appendChild(p);
     });
 })();
