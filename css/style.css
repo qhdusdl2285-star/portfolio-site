@@ -193,12 +193,10 @@ main { padding: 56px 0 96px; }
 
 main.home { padding: 0; }
 
-/* The cover stays pinned while the hero scrolls past: that extra height drives the keywords. */
-.hero { height: calc(100vh - 57px + 150vh); height: calc(100svh - 57px + 150svh); }
+/* Nothing is pinned: the page scrolls freely and the keywords change on the way down. */
 
 .cover {
-  position: sticky;
-  top: 57px;
+  position: relative;
   height: calc(100vh - 57px);
   height: calc(100svh - 57px);
   overflow: hidden;
@@ -231,46 +229,56 @@ main.home { padding: 0; }
   cursor: crosshair;
 }
 
-/* Left-aligned on the page grid, vertically in the middle of the cover. */
-.cover-text { pointer-events: none; }
+/* Name and button sit around the middle; the keywords sit low, well apart from them. */
+.cover-text {
+  position: absolute;
+  top: 0;
+  bottom: 14vh;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.cover-title {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
 
 .cover-text h1 {
   font-size: clamp(48px, 8vw, 88px);
   font-weight: 600;
   line-height: 1.05;
-  margin: 0 0 16px;
+  margin: 0;
   letter-spacing: -0.03em;
 }
 
-.cover-text .btn { pointer-events: auto; margin-top: 28px; }
+.cover-text .btn { pointer-events: auto; margin-top: 24px; }
 
-/* Keywords: the one matching the scroll position is lit. */
+/* --lit runs from 0 to 1 with the scroll position (set by js/home.js). */
 .keywords {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(30px, 5.2vw, 58px);
+  font-size: clamp(24px, min(4.4vw, 6vh), 48px);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
 .keywords li {
+  --lit: 0;
   width: fit-content;
   white-space: nowrap;
   color: var(--text);
-  opacity: 0.2;
-  filter: blur(1.5px);
-  transform: scale(0.86);
+  color: color-mix(in srgb, var(--accent) calc(var(--lit) * 100%), var(--text));
+  opacity: calc(0.2 + var(--lit) * 0.8);
+  transform: scale(calc(0.86 + var(--lit) * 0.14));
   transform-origin: left center;
-  transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), transform 0.45s var(--ease), color 0.45s var(--ease);
-}
-
-.keywords li.is-active {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  color: var(--accent);
 }
 
 .home-works { scroll-margin-top: 57px; min-height: calc(100vh - 57px); padding-top: 24px; }

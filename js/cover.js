@@ -157,7 +157,21 @@
     }
     ctx.globalAlpha = 1;
 
-    requestAnimationFrame(step);
+    if (onScreen) requestAnimationFrame(step);
+    else running = false;
+  }
+
+  // Stop drawing while the cover is scrolled out of view, so the gallery below scrolls lightly.
+  var onScreen = true;
+  var running = true;
+  if (window.IntersectionObserver && !reduceMotion) {
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen && !running) {
+        running = true;
+        requestAnimationFrame(step);
+      }
+    }).observe(canvas);
   }
 
   function start() {

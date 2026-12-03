@@ -8,21 +8,30 @@
 
   var cover = hero.querySelector(".cover");
   var items = list.querySelectorAll("li");
-  var current = -1;
+  var queued = false;
+  var SPAN = 0.45; // all three words have had their turn after scrolling this share of the cover
 
+  // Native scrolling is never intercepted: this only reads the position and styles the words.
   function update() {
-    // 0 while the hero starts under the header, 1 when its pinned stretch is used up.
-    var travel = hero.offsetHeight - cover.offsetHeight;
-    var done = (parseFloat(getComputedStyle(cover).top) || 0) - hero.getBoundingClientRect().top;
-    var progress = travel > 0 ? Math.min(Math.max(done / travel, 0), 1) : 0;
-    var index = Math.min(Math.floor(progress * items.length), items.length - 1);
-    if (index === current) return;
-    current = index;
-    for (var i = 0; i < items.length; i++) items[i].classList.toggle("is-active", i === index);
+    queued = false;
+    var done = window.pageYOffset;
+    var progress = Math.min(Math.max(done / (cover.offsetHeight * SPAN), 0), 1);
+    var position = progress * (items.length - 1); // 0 = first word, items.length - 1 = last
+    for (var i = 0; i < items.length; i++) {
+      var lit = Math.max(0, 1 - Math.abs(position - i));
+      items[i].style.setProperty("--lit", lit.toFixed(3));
+      items[i].classList.toggle("is-active", Math.round(position) === i);
+    }
   }
 
-  window.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
+  function queue() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", queue);
   update();
 
   var button = document.getElementById("to-works");
