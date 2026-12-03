@@ -23,6 +23,7 @@
       min-height: 100vh;
     }
     button { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
 
     /* ---------- Top bar ---------- */
     .topbar {
@@ -94,7 +95,7 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      transition: transform var(--move) var(--ease);
+      transition: transform var(--move) var(--ease), opacity 0.5s var(--ease), filter 0.6s var(--ease);
     }
     .card:hover .media { transform: scale(1.06); }
     .cap {
@@ -107,93 +108,126 @@
       text-overflow: ellipsis;
     }
 
-    /* ---------- Cinematic view ---------- */
-    .cine { display: none; position: relative; min-height: calc(100vh - 170px); padding: 24px; }
+    /* ---------- Cinematic view: ScreenX-style three-panel stage ---------- */
+    .cine { display: none; position: relative; min-height: calc(100vh - 150px); background: #000; overflow: hidden; }
     body.is-cinema .grid-wrap { display: none; }
-    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 0 24px; }
 
+    /* The whole stage fades into the black room at its edges (no hard box borders). */
     .stage {
       position: relative;
       width: 100%;
-      max-width: 1180px;
-      height: min(64vh, 640px);
+      height: min(70vh, 640px);
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1600px;
+      perspective: 1400px;
+      -webkit-mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
+              mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
     }
 
+    /* Soft vignette over the whole stage. */
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(ellipse 60% 70% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+    }
+
+    /* Centre screen: sharp and bright. */
     .screen {
       position: relative;
       z-index: 2;
-      width: min(68%, 900px);
+      flex: 0 0 46%;
       aspect-ratio: 16 / 9;
       overflow: hidden;
-      border-radius: 10px;
-      background: #111;
-      box-shadow: 0 50px 120px -40px rgba(255, 255, 255, 0.12);
+      background: #050505;
+      cursor: default;
     }
 
-    .screen .media,
-    .side .media { transition: opacity 0.5s var(--ease); }
-
-    /* Side panels curve away from the viewer, like the ScreenX references. */
+    /* Side screens continue the picture around the viewer, angled inward and softened outward. */
     .side {
-      position: absolute;
-      top: 50%;
-      width: 26%;
+      position: relative;
+      z-index: 1;
+      flex: 0 0 34%;
       aspect-ratio: 16 / 9;
-      transform: translateY(-50%);
       overflow: hidden;
-      border-radius: 8px;
-      opacity: 0.4;
-      filter: brightness(0.55) blur(1px);
-      background: #111;
-      transition: opacity 0.6s var(--ease), filter 0.6s var(--ease);
+      background: #050505;
+      cursor: pointer;
     }
-    .side.left { left: 2%; transform: translateY(-50%) rotateY(-28deg); transform-origin: right center; }
-    .side.right { right: 2%; transform: translateY(-50%) rotateY(28deg); transform-origin: left center; }
+    .side.left { margin-right: -1px; transform: rotateY(-32deg); transform-origin: right center; }
+    .side.right { margin-left: -1px; transform: rotateY(32deg); transform-origin: left center; }
 
-    .arrow {
+    .side .media { filter: blur(3px) brightness(0.6); transform: scale(1.05); }
+    .side::after {
+      content: "";
       position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .side.left::after { background: linear-gradient(to right, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3)); }
+    .side.right::after { background: linear-gradient(to left, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.3)); }
+
+    /* Centre play / details icon. */
+    .play {
+      position: absolute;
+      left: 50%;
       top: 50%;
       z-index: 3;
-      width: 44px;
-      height: 44px;
-      margin-top: -22px;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
       border-radius: 50%;
-      border: 1px solid var(--line);
-      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 14px;
       cursor: pointer;
-      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+      opacity: 0.8;
+      transition: opacity 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
     }
-    .arrow:hover { background: #fff; color: #000; }
-    .arrow.prev { left: 0; }
-    .arrow.next { right: 0; }
+    .play:hover { opacity: 1; background: #fff; color: #000; }
 
-    .cine-meta {
-      margin-top: 28px;
+    /* Minimal bottom bar: counter and title on the left, NEXT on the right. */
+    .cine-bar {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 1180px;
+      margin-top: 18px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .cine-info { display: flex; align-items: baseline; gap: 14px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+    .cine-info .cur-title { color: var(--text); font-size: 12px; letter-spacing: 0; }
+
+    .next {
       display: flex;
       align-items: center;
-      gap: 18px;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .cine-meta .cap-small { color: var(--text); letter-spacing: 0.02em; text-transform: none; font-size: 12px; }
-    .cine-meta button {
+      gap: 12px;
       background: none;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 6px 14px;
+      border: 0;
+      padding: 0;
       cursor: pointer;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text);
+      text-align: right;
     }
-    .cine-meta button:hover { background: #fff; color: #000; }
+    .next-label { font-size: 10px; letter-spacing: 0.2em; color: var(--muted); }
+    .next-title { font-size: 12px; color: var(--text); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .next-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .next:hover .next-arrow { background: #fff; color: #000; }
 
     /* ---------- Detail dialog ---------- */
     dialog {
@@ -227,8 +261,9 @@
       .row { gap: 0 8px; margin-bottom: 36px; }
       .cap { font-size: 10px; }
       .side { display: none; }
-      .screen { width: 100%; }
-      .arrow { width: 36px; height: 36px; margin-top: -18px; }
+      .screen { flex: 0 0 92%; }
+      .cine-bar { padding: 0 16px; }
+      .next-title { display: none; }
     }
   </style>
 </head>
@@ -256,17 +291,25 @@
     </section>
 
     <section class="cine" id="cine" aria-label="시네마틱 보기">
-      <div class="stage">
-        <div class="side left" id="side-left"><div class="media" id="side-left-media"></div></div>
-        <div class="screen"><div class="media" id="screen-media"></div></div>
-        <div class="side right" id="side-right"><div class="media" id="side-right-media"></div></div>
-        <button class="arrow prev" type="button" id="prev" aria-label="이전 작품">←</button>
-        <button class="arrow next" type="button" id="next" aria-label="다음 작품">→</button>
+      <div class="stage" id="stage">
+        <div class="side left" id="side-left" title="이전 작품"><div class="media" id="side-left-media"></div></div>
+        <div class="screen" id="screen">
+          <div class="media" id="screen-media"></div>
+          <button class="play" type="button" id="play-btn" aria-label="작품 상세 보기">▶</button>
+        </div>
+        <div class="side right" id="side-right" title="다음 작품"><div class="media" id="side-right-media"></div></div>
       </div>
-      <div class="cine-meta">
-        <span id="counter">1 / 1</span>
-        <span class="cap-small" id="cine-cap"></span>
-        <button type="button" id="detail-btn">상세 보기</button>
+
+      <div class="cine-bar">
+        <div class="cine-info">
+          <span id="counter">1 / 1</span>
+          <span class="cur-title" id="cur-title"></span>
+        </div>
+        <button class="next" type="button" id="next" aria-label="다음 작품">
+          <span class="next-label">NEXT</span>
+          <span class="next-title" id="next-title"></span>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </button>
       </div>
     </section>
   </main>
@@ -322,6 +365,8 @@
     var NEAR_BLUR = 1.5;   // d < 1.5  (directly adjacent, incl. diagonal)
     var FAR_BLUR_MIN = 6;  // d >= 2
     var FAR_BLUR_MAX = 8;  // cap
+    var HOVER_FR = 1.8;    // hovered column's share inside its row
+
     var filter = "all";
     var view = "grid";
     var visible = [];
@@ -371,13 +416,13 @@
         var row = document.createElement("div");
         row.className = "row";
         visible.slice(start, start + COLS).forEach(function (item, c) {
-          var idxInList = start + c;
+          var listIndex = start + c;
           var card = document.createElement("button");
           card.className = "card";
           card.type = "button";
           card.dataset.r = r;
           card.dataset.c = c;
-          card.dataset.i = idxInList;
+          card.dataset.i = listIndex;
 
           var thumb = document.createElement("div");
           thumb.className = "thumb";
@@ -393,7 +438,7 @@
           card.appendChild(thumb);
           card.appendChild(cap);
           card.addEventListener("click", function () {
-            openDetail(idxInList);
+            openDetail(listIndex);
           });
           row.appendChild(card);
         });
@@ -429,8 +474,6 @@
     }
 
     // Hovered card's column in its row gets a larger share; the others in that row shrink.
-    var HOVER_FR = 1.8;
-
     function setRowHover(card) {
       var row = card.parentElement;
       var hoveredCol = +card.dataset.c;
@@ -478,32 +521,58 @@
     document.addEventListener("pointermove", function (e) {
       if (!e.target.closest || !e.target.closest("#grid")) resetAll();
     });
-    document.addEventListener("pointerleave", resetAll);
 
     // ---------- Cinematic ----------
+    var screenMedia = document.getElementById("screen-media");
+    var sideLeftMedia = document.getElementById("side-left-media");
+    var sideRightMedia = document.getElementById("side-right-media");
+
+    // Cross-fade a panel to a new background: fade out, swap, fade in.
+    function crossFade(el, bg) {
+      clearTimeout(el._fadeTimer);
+      el.style.opacity = "0";
+      el._fadeTimer = setTimeout(function () {
+        el.style.background = bg;
+        el.style.opacity = "1";
+      }, 260);
+    }
+
     function renderCinema() {
-      if (!visible.length) return;
       var n = visible.length;
-      idx = (idx + n) % n;
+      if (!n) return;
+      idx = ((idx % n) + n) % n;
+
       var item = visible[idx];
       var prev = visible[(idx - 1 + n) % n];
       var next = visible[(idx + 1) % n];
 
-      document.getElementById("screen-media").style.background = bgOf(item);
-      document.getElementById("side-left-media").style.background = bgOf(prev);
-      document.getElementById("side-right-media").style.background = bgOf(next);
-      document.getElementById("counter").textContent = (idx + 1) + " / " + n;
-      document.getElementById("cine-cap").textContent = item.title + " · " + CATS[item.cat];
+      crossFade(screenMedia, bgOf(item));
+      crossFade(sideLeftMedia, bgOf(prev));
+      crossFade(sideRightMedia, bgOf(next));
 
-      var single = n < 2;
-      document.getElementById("side-left").style.visibility = single ? "hidden" : "visible";
-      document.getElementById("side-right").style.visibility = single ? "hidden" : "visible";
+      document.getElementById("counter").textContent = (idx + 1) + " / " + n;
+      document.getElementById("cur-title").textContent = item.title;
+      document.getElementById("next-title").textContent = n > 1 ? next.title : "";
+      document.getElementById("side-left").hidden = n < 2;
+      document.getElementById("side-right").hidden = n < 2;
+      document.getElementById("next").hidden = n < 2;
     }
 
     function step(delta) {
       idx += delta;
       renderCinema();
     }
+
+    document.getElementById("next").addEventListener("click", function () { step(1); });
+    document.getElementById("side-left").addEventListener("click", function () { step(-1); });
+    document.getElementById("side-right").addEventListener("click", function () { step(1); });
+    document.getElementById("play-btn").addEventListener("click", function () { openDetail(idx); });
+
+    document.addEventListener("keydown", function (e) {
+      if (view !== "cinema" || dialog.open) return;
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
 
     // ---------- Detail dialog ----------
     var dialog = document.getElementById("detail");
@@ -522,16 +591,6 @@
       var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (!inside) dialog.close();
     });
-    document.getElementById("detail-btn").addEventListener("click", function () { openDetail(idx); });
-
-    document.getElementById("prev").addEventListener("click", function () { step(-1); });
-    document.getElementById("next").addEventListener("click", function () { step(1); });
-
-    document.addEventListener("keydown", function (e) {
-      if (view !== "cinema" || dialog.open) return;
-      if (e.key === "ArrowLeft") step(-1);
-      if (e.key === "ArrowRight") step(1);
-    });
 
     // ---------- View switch ----------
     function setView(mode) {
@@ -540,7 +599,10 @@
       document.querySelectorAll(".view").forEach(function (btn) {
         btn.setAttribute("aria-pressed", String(btn.dataset.view === mode));
       });
-      if (mode === "cinema") renderCinema();
+      if (mode === "cinema") {
+        resetAll();
+        renderCinema();
+      }
     }
 
     document.querySelectorAll(".view").forEach(function (btn) {
