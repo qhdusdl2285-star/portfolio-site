@@ -17,33 +17,30 @@ python -m http.server 8000
 ```
 index.html      홈(표지): 점 격자 캔버스(cover.js) + 분야 롤러(roller.js)
 about.html      소개: 분야별 카드 (문구는 전부 i18n.js 사전에 있음)
-gallery.html    작품 갤러리: 그리드/시네마 보기, 카테고리 필터, 상세 다이얼로그
+gallery.html    작품 갤러리: 그리드/시네마틱 보기, 필터, 상세 다이얼로그 (CSS·JS 인라인)
 contact.html    문의: 폼(백엔드 없음) + 이메일 링크
 content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데이터 소스)
 css/style.css   공통 스타일(모든 페이지)
-css/gallery.css 갤러리·편집기 전용
+css/gallery.css 이전 갤러리 전용 (현재 어떤 페이지도 참조하지 않음)
 js/i18n.js      다국어(ko/en/zh) 사전과 적용 로직. <head>에서 동기 로드
 js/main.js      공통: 모바일 메뉴, 스포트라이트/리플 효과, 이메일 주입, 문의 폼
 js/cover.js     홈 표지 캔버스 애니메이션
 js/roller.js    홈 분야 롤러 (마지막 li는 첫 항목 복제본: 이음새 없는 루프용)
-js/gallery.js   content.json → 갤러리 렌더링
+js/gallery.js   이전 갤러리: content.json → 렌더링 (현재 어떤 페이지도 참조하지 않음)
 works/          실제 작품 이미지 (content.json이 참조)
 images/         work1~9.png: 프로토타입 전용 샘플 (아래 참고)
-prototype/      gallery.html: 차기 갤러리 (아래 "갤러리 교체 계획" 참고)
+prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 링크 안 됨)
 ```
 
-## 갤러리 교체 계획
+## 갤러리 (gallery.html)
 
-`prototype/gallery.html`은 갤러리 페이지 업그레이드 기능을 테스트하는 곳입니다.
-나중에 루트의 `gallery.html`(+ `js/gallery.js`, `css/gallery.css`)을 이 프로토타입으로 대체할 예정입니다.
+`prototype/gallery.html`의 디자인으로 교체한 단일 파일입니다. CSS와 JS가 인라인이고 `style.css`, `main.js`는 쓰지 않습니다.
 
-- 프로토타입은 단일 파일입니다. CSS와 JS가 인라인이고, 작품 데이터도 스크립트 안에 하드코딩되어 있습니다(361~375행, 샘플 12개).
-- 현재 사이트와 다른 점: content.json을 읽지 않고, i18n.js·main.js·style.css를 쓰지 않으며, 공통 헤더/내비가 없습니다.
-- 교체할 때 정할 것:
-  - 데이터를 content.json에서 읽을지 (현재 사이트 방식, ko/en/zh 텍스트 포함)
-  - 공통 헤더·내비·언어 전환과 i18n 연결
-  - `images/work*.png` 샘플을 `works/` 실제 이미지로 바꿀지
-- 그 전까지는 프로토타입에서 기능을 다듬고, 루트 갤러리는 크게 손대지 않습니다.
+- 작품은 `content.json`에서 읽고, `js/i18n.js`로 다국어를 처리합니다. `langchange` 이벤트가 오면 필터·카드를 다시 그립니다.
+- 상단 내비와 언어 전환 마크업·스타일은 이 파일에 따로 있습니다. 내비를 바꾸면 다른 페이지와 함께 고치세요.
+- content.json의 `video` 필드는 지원하지 않습니다(이전 갤러리에는 있었음).
+- `js/gallery.js`, `css/gallery.css`는 이전 갤러리용이며 참조되지 않습니다.
+- `prototype/gallery.html`은 샘플 데이터를 쓰는 원본 실험 파일로 남아 있습니다.
 
 ## 데이터 흐름
 
@@ -67,18 +64,17 @@ prototype/      gallery.html: 차기 갤러리 (아래 "갤러리 교체 계획"
 
 - 작품 순서 = 배열 순서.
 - 텍스트는 현재 언어 값을 쓰고, 없으면 `ko`로 대체합니다.
-- 카테고리 표시 이름은 content.json에 없습니다. i18n.js의 `cat_<cat>` 키에서 가져옵니다.
+- 카테고리 표시 이름은 content.json에 없습니다. i18n.js의 `filter_<cat>` 키에서 가져옵니다.
 
 ### 읽는 쪽
 
-- `gallery.js`가 `content.json`을 가져와(`cache: "no-store"`) `#bento` 안에 `.work` 버튼을 만들고, 필터 개수, 시네마 보기, 상세 다이얼로그를 처리합니다. `langchange` 이벤트가 오면 텍스트를 다시 그립니다.
+- `gallery.html`의 인라인 스크립트가 `content.json`을 가져와(`cache: "no-store"`) 필터, 그리드, 시네마틱 보기, 상세 다이얼로그를 만듭니다.
 - `main.js`는 `[data-email]` 요소에 `contact.email`을 넣습니다. HTML에는 같은 주소가 fallback으로 하드코딩되어 있습니다.
-- `gallery.html` 필터 버튼의 `<sup class="filter-count">` 숫자는 하드코딩된 초기값입니다. 로드 후 JS가 덮어씁니다.
 
 ### 쓰는 쪽
 
 - 웹 편집기(edit.html)는 삭제했습니다. 작품 추가·수정은 content.json과 `works/` 이미지를 직접 고쳐서 커밋합니다.
-- 카테고리를 추가하려면 `gallery.html`의 필터 버튼과 i18n.js의 `cat_*`/`filter_*` 키를 함께 고쳐야 합니다.
+- 카테고리를 추가하려면 `gallery.html`의 `CATS` 배열과 i18n.js의 `filter_*` 키를 함께 고쳐야 합니다.
 
 ## 다국어 (i18n.js)
 
@@ -107,16 +103,13 @@ prototype/      gallery.html: 차기 갤러리 (아래 "갤러리 교체 계획"
 
 ## images/work1~9.png 사용처
 
-**현재 실제 사이트(index/about/gallery/contact, js, css, content.json)에서는 쓰이지 않습니다.**
-
-유일한 참조는 `prototype/gallery.html`(361~375행)의 샘플 데이터입니다. 이 프로토타입은 `images/work1.png` ~ `work12.png`를 참조하는데, `work10~12.png`는 저장소에 없습니다. 주석에 따르면 이미지가 없으면 어두운 배경으로 보입니다. 실제 작품 이미지는 `works/`에 있고 content.json이 그쪽을 참조합니다.
-
-프로토타입이 차기 갤러리이므로 지금은 지우지 마세요. 교체할 때 샘플을 실제 이미지로 바꾼 뒤 정리합니다.
+`prototype/gallery.html`의 샘플 데이터만 참조합니다(`work1~12.png`, 이 중 `work10~12.png`는 없음). 실제 사이트는 쓰지 않습니다.
+프로토타입을 지우기로 하면 함께 정리할 수 있습니다.
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=7`, `gallery.js?v=8`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
-- 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 바꿀 때는 4개 페이지를 모두 고치세요.
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=7`, `i18n.js?v=3`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
+- 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 바꿀 때는 4개 페이지를 모두 고치세요(gallery.html은 클래스와 스타일이 다릅니다).
 - `prefers-reduced-motion`을 존중합니다(cover, roller, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
 - 문의 폼은 실제로 전송하지 않습니다(`form_sent` 메시지만 표시).

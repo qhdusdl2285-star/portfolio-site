@@ -60,6 +60,9 @@
       zh: "已收到留言。（发送功能尚未接入）"
     },
 
+    btn_close: { en: "Close", ko: "닫기", zh: "关闭" },
+    load_failed: { en: "Could not load the works.", ko: "작품 목록을 불러오지 못했습니다.", zh: "无法加载作品列表。" },
+
     gallery_title: { en: "Work Gallery", ko: "작품 갤러리", zh: "作品画廊" },
     filter_all: { en: "All", ko: "전체", zh: "全部" },
     filter_ui: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },

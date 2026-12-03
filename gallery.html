@@ -4,23 +4,310 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title_gallery">포트폴리오 - 갤러리</title>
-  <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인 작품 갤러리">
-  <link rel="stylesheet" href="css/style.css?v=7">
-  <link rel="stylesheet" href="css/gallery.css?v=8">
-  <script src="js/i18n.js?v=2"></script>
+  <script src="js/i18n.js?v=3"></script>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #f2f2f5;
+      --muted: #7d7d88;
+      --line: rgba(255, 255, 255, 0.12);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --move: 0.45s;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+    button { font: inherit; color: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ---------- Top bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+    .top-right { display: flex; align-items: center; gap: 22px; }
+    .topnav { display: flex; gap: 22px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+    .topnav a { color: var(--muted); text-decoration: none; }
+    .topnav a:hover, .topnav a[aria-current="page"] { color: var(--text); }
+    .lang-switch { position: relative; }
+    .lang-switch button { background: none; border: 0; cursor: pointer; font-size: 11px; padding: 4px 6px; }
+    .lang-menu { position: absolute; right: 0; top: 100%; z-index: 20; margin: 4px 0 0; padding: 4px; list-style: none; background: #0b0b0e; border: 1px solid var(--line); border-radius: 8px; }
+    .lang-menu button { width: 100%; white-space: nowrap; }
+    .notice { color: var(--muted); }
+
+    /* ---------- Filter + view switch ---------- */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 24px;
+      flex-wrap: wrap;
+    }
+    .filters { display: flex; gap: 18px; flex-wrap: wrap; }
+    .filter, .view {
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      cursor: pointer;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    }
+    .filter sup { font-size: 9px; margin-left: 2px; }
+    .filter:hover, .view:hover { color: var(--text); }
+    .filter[aria-pressed="true"], .view[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--text); }
+    .view-group { margin-left: auto; display: flex; gap: 14px; }
+
+    /* ---------- Grid view ---------- */
+    .grid-wrap { padding: 16px 56px 110px; }
+
+    /* Every row is a fixed 5-column grid. Hover only changes the hovered column's share
+       inside its row (set from JS), so the last row never stretches. */
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0 20px;
+      margin-bottom: 56px;
+      align-items: start;
+      transition: grid-template-columns var(--move) var(--ease);
+    }
+    .card {
+      min-width: 0;
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      cursor: pointer;
+      transition: filter var(--move) var(--ease), opacity var(--move) var(--ease);
+    }
+    .thumb {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #111;
+    }
+    .media {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform var(--move) var(--ease), opacity 0.5s var(--ease);
+    }
+    .card:hover .media { transform: scale(1.06); }
+    .cap {
+      margin-top: 8px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------- Cinematic view: one continuous ScreenX panorama ----------
+       Three panels (left wing / centre / right wing) sit side by side in one stage.
+       Each panel holds a "pano" that is the full stage width, offset so the three panels
+       show consecutive slices of the same picture. Widths in cqw keep the seams exact. */
+    .cine { display: none; position: relative; background: #000; overflow: hidden; }
+    body.is-cinema .grid-wrap { display: none; }
+    body.is-cinema .cine { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0 20px; }
+
+    .stage {
+      container-type: inline-size;
+      position: relative;
+      width: 100%;
+      height: 72vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      perspective: 1000px;
+      background: #000;
+    }
+
+    /* Soft vignette over the whole stage: darkens the outer edges into the room. */
+    .stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      background: radial-gradient(ellipse 75% 85% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.7) 100%);
+    }
+
+    .panel {
+      position: relative;
+      flex: 0 0 46cqw;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    .panel.side { flex: 0 0 27cqw; }
+
+    /* Layers fill the panel; the pano inside is the full stage width. */
+    .layer { position: absolute; inset: 0; overflow: hidden; }
+    .pano { position: absolute; top: 0; height: 100%; width: 100cqw; }
+    .img {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transition: opacity 0.5s var(--ease);
+    }
+
+    /* Where each panel sits in the picture (its own left edge, negated). */
+    .side.left .pano { left: 0; }
+    .panel.center .pano { left: -27cqw; }
+    .side.right .pano { left: -73cqw; }
+
+    /* Left wing: sharp near the seam (right edge), blurred and dark toward the outer edge. */
+    .side.left .sharp {
+      -webkit-mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+              mask-image: linear-gradient(to left, #000 0%, #000 28%, transparent 100%);
+    }
+    .side.left .soft {
+      -webkit-mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+              mask-image: linear-gradient(to left, transparent 0%, transparent 18%, #000 100%);
+    }
+    /* Right wing: mirror image. */
+    .side.right .sharp {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+              mask-image: linear-gradient(to right, #000 0%, #000 28%, transparent 100%);
+    }
+    .side.right .soft {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+              mask-image: linear-gradient(to right, transparent 0%, transparent 18%, #000 100%);
+    }
+
+    .soft .img { filter: blur(24px) brightness(0.5); transform: scale(1.04); }
+    .side.left .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+    .side.right .soft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.85) 100%); }
+
+    /* Side panels curve toward the viewer at their outer edges (concave wrap). The inner edge
+       is the hinge, so it stays flush with the centre screen. */
+    .side.left { transform: rotateY(40deg); transform-origin: right center; }
+    .side.right { transform: rotateY(-40deg); transform-origin: left center; }
+
+    /* Centre play / details icon. */
+    .play {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .play:hover { opacity: 1; background: #fff; color: #000; }
+
+    /* Minimal bottom bar: counter and title on the left, NEXT on the right. */
+    .cine-bar {
+      position: relative;
+      z-index: 7;
+      width: 100%;
+      margin-top: 16px;
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+    .cine-info { display: flex; align-items: baseline; gap: 14px; font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+    .cine-info .cur-title { color: var(--text); font-size: 12px; letter-spacing: 0; }
+
+    .next {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      text-align: right;
+    }
+    .next-label { font-size: 10px; letter-spacing: 0.2em; color: var(--muted); }
+    .next-title { font-size: 12px; color: var(--text); max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .next-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      transition: background 0.3s var(--ease), color 0.3s var(--ease);
+    }
+    .next:hover .next-arrow { background: #fff; color: #000; }
+
+    /* ---------- Detail dialog ---------- */
+    dialog {
+      border: 1px solid var(--line);
+      background: #0b0b0e;
+      color: var(--text);
+      border-radius: 14px;
+      max-width: 620px;
+      width: calc(100% - 32px);
+      padding: 0;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .detail-media { aspect-ratio: 16 / 9; background: #111; }
+    .detail-body { padding: 18px 20px 22px; }
+    .detail-body h2 { margin: 0 0 6px; font-size: 16px; }
+    .detail-body p { margin: 0; color: var(--muted); line-height: 1.6; }
+    .detail-close {
+      display: block;
+      margin: 0 20px 20px auto;
+      background: none;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 14px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+      .top-right, .topnav { gap: 14px; }
+      .grid-wrap { padding: 16px 16px 80px; }
+      .row { gap: 0 8px; margin-bottom: 36px; }
+      .cap { font-size: 10px; }
+      .side { display: none; }
+      .panel.center { flex: 0 0 92cqw; }
+      .panel.center .pano { left: -4cqw; }
+      .stage { height: 60vh; }
+      .cine-bar { padding: 0 16px; }
+      .next-title { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="brand" href="index.html">ParkBoyeon</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav_menu">메뉴</button>
-      <nav id="nav">
-        <ul class="nav-links">
-          <li><a href="index.html" data-i18n="nav_home">홈</a></li>
-          <li><a href="about.html" data-i18n="nav_about">소개</a></li>
-          <li><a href="gallery.html" aria-current="page" data-i18n="nav_gallery">갤러리</a></li>
-          <li><a href="contact.html" data-i18n="nav_contact">문의</a></li>
-        </ul>
+  <header class="topbar">
+    <a class="brand" href="index.html">ParkBoyeon</a>
+    <div class="top-right">
+      <nav class="topnav" aria-label="메뉴">
+        <a href="index.html" data-i18n="nav_home">홈</a>
+        <a href="about.html" data-i18n="nav_about">소개</a>
+        <a href="gallery.html" aria-current="page" data-i18n="nav_gallery">갤러리</a>
+        <a href="contact.html" data-i18n="nav_contact">문의</a>
       </nav>
       <div class="lang-switch">
         <button class="lang-current" type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false">KR</button>
@@ -33,61 +320,370 @@
     </div>
   </header>
 
+  <div class="controls">
+    <div class="filters" id="filters" role="group" aria-label="분야 필터"></div>
+    <div class="view-group" role="group" aria-label="보기 방식">
+      <button class="view" type="button" data-view="grid" aria-pressed="true" data-i18n="view_grid">그리드</button>
+      <button class="view" type="button" data-view="cinema" aria-pressed="false" data-i18n="view_cinema">시네마</button>
+    </div>
+  </div>
+
   <main>
-    <div class="container">
-      <h1 class="page-title" data-i18n="gallery_title">작품 갤러리</h1>
+    <section class="grid-wrap" id="grid-wrap" aria-label="그리드 보기">
+      <div id="grid"></div>
+    </section>
 
-      <div class="filters" role="group" aria-label="Filter">
-        <button class="chip filter-btn" type="button" data-filter="all" aria-pressed="true"><span data-i18n="filter_all">전체</span><sup class="filter-count">6</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="ui" aria-pressed="false"><span data-i18n="filter_ui">UI/UX</span><sup class="filter-count">1</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="engine" aria-pressed="false"><span data-i18n="filter_engine">게임 엔진</span><sup class="filter-count">1</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="level" aria-pressed="false"><span data-i18n="filter_level">레벨 디자인</span><sup class="filter-count">2</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="3d" aria-pressed="false"><span data-i18n="filter_3d">3D · 라이팅</span><sup class="filter-count">2</sup></button>
+    <section class="cine" id="cine" aria-label="시네마틱 보기">
+      <div class="stage" id="stage">
+        <div class="panel side left" id="side-left">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
+        </div>
 
-        <div class="view-toggle" role="group" aria-label="View">
-          <button class="chip" type="button" data-view="grid" aria-pressed="true" data-i18n="view_grid">그리드</button>
-          <button class="chip" type="button" data-view="cinema" aria-pressed="false" data-i18n="view_cinema">시네마</button>
+        <div class="panel center" id="screen">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <button class="play" type="button" id="play-btn" aria-label="작품 상세 보기">▶</button>
+        </div>
+
+        <div class="panel side right" id="side-right">
+          <div class="layer sharp"><div class="pano"><div class="img" data-pano></div></div></div>
+          <div class="layer soft"><div class="pano"><div class="img" data-pano></div></div><div class="soft-shade"></div></div>
         </div>
       </div>
 
-      <div class="bento" id="bento" aria-live="polite"></div>
-
-      <section class="cinema" id="cinema" aria-label="Cinema" hidden>
-        <div class="cinema-stage">
-          <button class="cinema-btn cinema-prev" type="button" id="cinema-prev" aria-label="Previous">←</button>
-          <div class="cinema-strip">
-            <div class="film film-side film-left" id="film-prev"><div class="film-media" id="film-prev-media" aria-hidden="true"></div></div>
-            <div class="film film-main" id="film-cur"><div class="film-media" id="cinema-media" aria-hidden="true"><video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video></div></div>
-            <div class="film film-side film-right" id="film-next"><div class="film-media" id="film-next-media" aria-hidden="true"></div></div>
-          </div>
-          <button class="cinema-btn cinema-forward" type="button" id="cinema-forward" aria-label="Next">→</button>
+      <div class="cine-bar">
+        <div class="cine-info">
+          <span id="counter">1 / 1</span>
+          <span class="cur-title" id="cur-title"></span>
         </div>
-        <div class="cinema-caption">
-          <p class="cinema-cat" id="cinema-cat"></p>
-          <h2 class="cinema-title" id="cinema-title"></h2>
-          <p class="cinema-count" id="cinema-count"></p>
-        </div>
-      </section>
-    </div>
+        <button class="next" type="button" id="next" aria-label="다음 작품">
+          <span class="next-label">NEXT</span>
+          <span class="next-title" id="next-title"></span>
+          <span class="next-arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </section>
   </main>
 
-  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-title">
-    <div class="case-wrap">
-      <div class="case-media" id="case-media" aria-hidden="true"></div>
-      <button class="case-close" type="button" id="case-close" aria-label="Close">✕</button>
+  <dialog id="detail">
+    <div class="detail-media" id="detail-media"></div>
+    <div class="detail-body">
+      <h2 id="detail-title"></h2>
+      <p id="detail-desc"></p>
     </div>
-    <div class="case-content">
-      <p class="work-cat" id="case-cat"></p>
-      <h2 id="case-title"></h2>
-      <p id="case-desc"></p>
-    </div>
+    <button class="detail-close" type="button" id="detail-close" data-i18n="btn_close">닫기</button>
   </dialog>
 
-  <footer class="site-footer">
-    <div class="container">© ParkBoyeon</div>
-  </footer>
+  <script>
+    // Works come from content.json; edit that file to add or change works.
+    var DATA_URL = "content.json";
+    var CATS = ["ui", "engine", "level", "3d"];
+    var FALLBACK = "#16161c"; // dark background for frames without a usable photo
+    var ITEMS = []; // raw entries from content.json
+    var WORKS = []; // the same entries with text in the current language
 
-  <script src="js/main.js" defer></script>
-  <script src="js/gallery.js?v=8" defer></script>
+    function tr(key) { return window.BB_I18N.t(key); }
+
+    // Pick the text for the current language, falling back to Korean.
+    function pick(obj) {
+      if (!obj) return "";
+      return obj[window.BB_I18N.lang] || obj.ko || "";
+    }
+
+    function localize() {
+      WORKS = ITEMS.map(function (p) {
+        return {
+          cat: p.cat,
+          title: pick(p.title),
+          desc: pick(p.desc),
+          // Photo covers the frame; the dark colour underneath shows if the file is missing.
+          bg: p.image
+            ? 'url("' + p.image + '") center / cover no-repeat, ' + FALLBACK
+            : p.gradient || FALLBACK
+        };
+      });
+    }
+
+    var COLS = 5;
+    // Blur by grid distance d (in cards): neighbours stay nearly sharp, 2+ cards away gets strong blur.
+    var NEAR_BLUR = 1.5;   // d < 1.5  (directly adjacent, incl. diagonal)
+    var FAR_BLUR_MIN = 6;  // d >= 2
+    var FAR_BLUR_MAX = 8;  // cap
+    var HOVER_FR = 1.8;    // hovered column's share inside its row
+
+    var filter = "all";
+    var view = "grid";
+    var visible = [];
+    var idx = 0;
+
+    var grid = document.getElementById("grid");
+    var filtersEl = document.getElementById("filters");
+
+    function bgOf(item) { return item.bg || "#111"; }
+
+    // ---------- Filters ----------
+    function buildFilters() {
+      var keys = ["all"].concat(CATS);
+      filtersEl.innerHTML = "";
+      keys.forEach(function (key) {
+        var count = key === "all" ? WORKS.length : WORKS.filter(function (w) { return w.cat === key; }).length;
+        var btn = document.createElement("button");
+        btn.className = "filter";
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", String(key === filter));
+        btn.textContent = tr(key === "all" ? "filter_all" : "filter_" + key);
+        var sup = document.createElement("sup");
+        sup.textContent = count;
+        btn.appendChild(sup);
+        btn.addEventListener("click", function () {
+          filter = key;
+          idx = 0;
+          refresh();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function syncFilterButtons() {
+      var keys = ["all"].concat(CATS);
+      Array.prototype.forEach.call(filtersEl.children, function (btn, i) {
+        btn.setAttribute("aria-pressed", String(keys[i] === filter));
+      });
+    }
+
+    // ---------- Grid (rows of COLS cards so the hover push stays inside a row) ----------
+    function buildGrid() {
+      grid.innerHTML = "";
+      visible = WORKS.filter(function (w) { return filter === "all" || w.cat === filter; });
+
+      for (var start = 0, r = 0; start < visible.length; start += COLS, r++) {
+        var row = document.createElement("div");
+        row.className = "row";
+        visible.slice(start, start + COLS).forEach(function (item, c) {
+          var listIndex = start + c;
+          var card = document.createElement("button");
+          card.className = "card";
+          card.type = "button";
+          card.dataset.r = r;
+          card.dataset.c = c;
+          card.dataset.i = listIndex;
+
+          var thumb = document.createElement("div");
+          thumb.className = "thumb";
+          var media = document.createElement("div");
+          media.className = "media";
+          media.style.background = bgOf(item);
+          thumb.appendChild(media);
+
+          var cap = document.createElement("div");
+          cap.className = "cap";
+          cap.textContent = item.title;
+
+          card.appendChild(thumb);
+          card.appendChild(cap);
+          card.addEventListener("click", function () {
+            openDetail(listIndex);
+          });
+          row.appendChild(card);
+        });
+        grid.appendChild(row);
+      }
+    }
+
+    // Blur and fade cards by how far they are from the hovered one (in grid steps).
+    function applyBlur(hovered) {
+      var r0 = +hovered.dataset.r;
+      var c0 = +hovered.dataset.c;
+      grid.querySelectorAll(".card").forEach(function (card) {
+        var d = Math.hypot(+card.dataset.r - r0, +card.dataset.c - c0);
+        if (d === 0) {
+          card.style.filter = "none";
+          card.style.opacity = "1";
+          return;
+        }
+        var b = d < 1.5
+          ? NEAR_BLUR
+          : Math.min(FAR_BLUR_MIN + (d - 2) * 1, FAR_BLUR_MAX);
+        var o = Math.max(0.4, 1 - d * 0.15);
+        card.style.filter = "blur(" + b.toFixed(2) + "px)";
+        card.style.opacity = o.toFixed(2);
+      });
+    }
+
+    function clearBlur() {
+      grid.querySelectorAll(".card").forEach(function (card) {
+        card.style.filter = "";
+        card.style.opacity = "";
+      });
+    }
+
+    // Hovered card's column in its row gets a larger share; the others in that row shrink.
+    function setRowHover(card) {
+      var row = card.parentElement;
+      var hoveredCol = +card.dataset.c;
+      var cols = [];
+      for (var i = 0; i < COLS; i++) {
+        cols.push("minmax(0, " + (i === hoveredCol ? HOVER_FR : 1) + "fr)");
+      }
+      row.style.gridTemplateColumns = cols.join(" ");
+    }
+
+    function clearRowHover() {
+      grid.querySelectorAll(".row").forEach(function (row) {
+        row.style.gridTemplateColumns = "";
+      });
+    }
+
+    // Full reset: every card back to size, position, sharpness and full opacity.
+    function resetAll() {
+      clearBlur();
+      clearRowHover();
+    }
+
+    // Hovering a card: reset the other rows (so no stale expansion stays), then apply this card's effect.
+    grid.addEventListener("pointerover", function (e) {
+      var card = e.target.closest ? e.target.closest(".card") : null;
+      if (!card) return;
+      grid.querySelectorAll(".row").forEach(function (row) {
+        if (row !== card.parentElement) row.style.gridTemplateColumns = "";
+      });
+      applyBlur(card);
+      setRowHover(card);
+    });
+
+    // Leaving a card to anything outside the grid, or leaving the grid itself, resets everything.
+    grid.querySelectorAll(".card").forEach(function (card) {
+      card.addEventListener("pointerleave", function (e) {
+        var next = e.relatedTarget;
+        if (!next || !next.closest || !next.closest(".card")) resetAll();
+      });
+    });
+
+    grid.addEventListener("pointerleave", resetAll);
+
+    // Safety net: if the pointer is anywhere outside the grid, nothing stays hovered.
+    document.addEventListener("pointermove", function (e) {
+      if (!e.target.closest || !e.target.closest("#grid")) resetAll();
+    });
+
+    // ---------- Cinematic ----------
+    // Every [data-pano] element shows the same picture, sliced by its panel's position.
+    var panoImgs = document.querySelectorAll("[data-pano]");
+
+    // Cross-fade a picture layer to a new background: fade out, swap, fade in.
+    function crossFade(el, bg) {
+      clearTimeout(el._fadeTimer);
+      el.style.opacity = "0";
+      el._fadeTimer = setTimeout(function () {
+        el.style.background = bg;
+        el.style.opacity = "1";
+      }, 260);
+    }
+
+    function renderCinema() {
+      var n = visible.length;
+      if (!n) return;
+      idx = ((idx % n) + n) % n;
+
+      var item = visible[idx];
+      var next = visible[(idx + 1) % n];
+
+      panoImgs.forEach(function (el) { crossFade(el, bgOf(item)); });
+
+      document.getElementById("counter").textContent = (idx + 1) + " / " + n;
+      document.getElementById("cur-title").textContent = item.title;
+      document.getElementById("next-title").textContent = n > 1 ? next.title : "";
+      document.getElementById("side-left").hidden = n < 2;
+      document.getElementById("side-right").hidden = n < 2;
+      document.getElementById("next").hidden = n < 2;
+    }
+
+    function step(delta) {
+      idx += delta;
+      renderCinema();
+    }
+
+    document.getElementById("next").addEventListener("click", function () { step(1); });
+    document.getElementById("side-left").addEventListener("click", function () { step(-1); });
+    document.getElementById("side-right").addEventListener("click", function () { step(1); });
+    document.getElementById("play-btn").addEventListener("click", function () { openDetail(idx); });
+
+    document.addEventListener("keydown", function (e) {
+      if (view !== "cinema" || dialog.open) return;
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+
+    // ---------- Detail dialog ----------
+    var dialog = document.getElementById("detail");
+    function openDetail(i) {
+      var item = visible[i];
+      if (!item) return;
+      document.getElementById("detail-media").style.background = bgOf(item);
+      document.getElementById("detail-title").textContent = item.title;
+      document.getElementById("detail-desc").textContent = item.desc;
+      dialog.showModal();
+    }
+
+    document.getElementById("detail-close").addEventListener("click", function () { dialog.close(); });
+    dialog.addEventListener("click", function (e) {
+      var r = dialog.getBoundingClientRect();
+      var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) dialog.close();
+    });
+
+    // ---------- View switch ----------
+    function setView(mode) {
+      view = mode;
+      document.body.classList.toggle("is-cinema", mode === "cinema");
+      document.querySelectorAll(".view").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.view === mode));
+      });
+      if (mode === "cinema") {
+        resetAll();
+        renderCinema();
+      }
+    }
+
+    document.querySelectorAll(".view").forEach(function (btn) {
+      btn.addEventListener("click", function () { setView(btn.dataset.view); });
+    });
+
+    function refresh() {
+      syncFilterButtons();
+      buildGrid();
+      if (view === "cinema") renderCinema();
+    }
+
+    function rebuild() {
+      localize();
+      buildFilters();
+      buildGrid();
+      if (view === "cinema") renderCinema();
+      if (dialog.open) dialog.close();
+    }
+
+    // Re-render texts when the language changes.
+    document.addEventListener("langchange", rebuild);
+
+    setView("grid");
+    fetch(DATA_URL, { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("content.json " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        ITEMS = data.works || [];
+        rebuild();
+      })
+      .catch(function (err) {
+        console.error(err);
+        grid.innerHTML = "";
+        var p = document.createElement("p");
+        p.className = "notice";
+        p.textContent = tr("load_failed");
+        grid.appendChild(p);
+      });
+  </script>
 </body>
 </html>
