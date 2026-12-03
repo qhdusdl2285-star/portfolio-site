@@ -1,0 +1,165 @@
+(function () {
+  "use strict";
+
+  // All visible copy in three languages. Korean is the original text.
+  var DICT = {
+    title_home: { en: "Portfolio - Home", ko: "포트폴리오 - 홈", zh: "作品集 - 首页" },
+    title_about: { en: "Portfolio - About", ko: "포트폴리오 - 소개", zh: "作品集 - 关于" },
+    title_gallery: { en: "Portfolio - Gallery", ko: "포트폴리오 - 갤러리", zh: "作品集 - 画廊" },
+    title_contact: { en: "Portfolio - Contact", ko: "포트폴리오 - 문의", zh: "作品集 - 联系" },
+
+    nav_menu: { en: "Menu", ko: "메뉴", zh: "菜单" },
+    nav_home: { en: "Home", ko: "홈", zh: "首页" },
+    nav_about: { en: "About", ko: "소개", zh: "关于" },
+    nav_gallery: { en: "Gallery", ko: "갤러리", zh: "画廊" },
+    nav_contact: { en: "Contact", ko: "문의", zh: "联系" },
+
+    roller_1: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },
+    roller_2: { en: "Game Engine", ko: "게임 엔진", zh: "游戏引擎" },
+    roller_3: { en: "Level Design", ko: "레벨 디자인", zh: "关卡设计" },
+    home_cta: { en: "View Works", ko: "작품 보기", zh: "查看作品" },
+
+    about_eyebrow: { en: "About", ko: "About", zh: "About" },
+    about_title: { en: "Profile", ko: "소개", zh: "简介" },
+    about_lead: {
+      en: "I design screens people never get lost in, and spaces where players move on naturally. (placeholder)",
+      ko: "사용자가 헤매지 않는 화면, 플레이어가 자연스럽게 나아가는 공간을 만드는 일을 합니다. (임시 문구)",
+      zh: "我设计让用户不会迷失的界面，以及让玩家自然前行的空间。（临时文案）"
+    },
+    card_ui_h: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },
+    card_ui_p: {
+      en: "I design information structure, screen flows and interactions. I value validating and improving through prototypes.",
+      ko: "정보 구조, 화면 흐름, 인터랙션을 설계합니다. 프로토타입으로 검증하고 개선하는 과정을 중요하게 생각합니다.",
+      zh: "我设计信息结构、界面流程和交互。重视通过原型验证并持续改进。"
+    },
+    card_engine_h: { en: "Game Engine", ko: "Game Engine", zh: "Game Engine" },
+    card_engine_1: { en: "Engines: Unity / Unreal (placeholder)", ko: "사용 엔진: Unity / Unreal (임시)", zh: "使用引擎：Unity / Unreal（临时）" },
+    card_engine_2: { en: "Features: interaction, UI systems (placeholder)", ko: "기능 구현: 인터랙션, UI 시스템 (임시)", zh: "功能实现：交互、UI系统（临时）" },
+    card_engine_3: { en: "Prototyping and optimization (placeholder)", ko: "프로토타이핑 및 최적화 (임시)", zh: "原型制作与优化（临时）" },
+    card_level_h: { en: "Level Design", ko: "Level Design", zh: "Level Design" },
+    card_level_p: {
+      en: "I design player paths, the rhythm of tension and release, and reward placement. I work directly from blockout to final layout.",
+      ko: "플레이 동선, 긴장과 이완의 리듬, 보상 배치를 설계합니다. 블록아웃부터 최종 배치까지 직접 만듭니다.",
+      zh: "我设计玩家动线、张弛节奏与奖励布局，从白模到最终摆放全程亲自完成。"
+    },
+
+    contact_title: { en: "Contact", ko: "문의", zh: "联系" },
+    contact_lead: {
+      en: "For project inquiries, send a message using the form below or by email.",
+      ko: "작업 의뢰나 문의는 아래 폼 또는 이메일로 보내 주세요.",
+      zh: "项目合作或咨询请通过下方表单或邮件联系。"
+    },
+    label_name: { en: "Name", ko: "이름", zh: "姓名" },
+    label_email: { en: "Email", ko: "이메일", zh: "邮箱" },
+    label_message: { en: "Message", ko: "메시지", zh: "留言" },
+    btn_send: { en: "Send", ko: "보내기", zh: "发送" },
+    contact_email: { en: "Email:", ko: "이메일:", zh: "邮箱：" },
+    form_sent: {
+      en: "Message received. (Sending is not connected yet.)",
+      ko: "메시지가 입력되었습니다. (실제 전송 기능은 아직 연결되지 않았습니다)",
+      zh: "已收到留言。（发送功能尚未接入）"
+    },
+
+    gallery_title: { en: "Work Gallery", ko: "작품 갤러리", zh: "作品画廊" },
+    filter_all: { en: "All", ko: "전체", zh: "全部" },
+    filter_ui: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },
+    filter_engine: { en: "Game Engine", ko: "게임 엔진", zh: "游戏引擎" },
+    filter_level: { en: "Level Design", ko: "레벨 디자인", zh: "关卡设计" },
+    filter_3d: { en: "3D · Lighting", ko: "3D · 라이팅", zh: "3D · 灯光" },
+    view_grid: { en: "Grid", ko: "그리드", zh: "网格" },
+    view_cinema: { en: "Cinema", ko: "시네마", zh: "影院" },
+    cat_ui: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },
+    cat_engine: { en: "Game Engine", ko: "게임 엔진", zh: "游戏引擎" },
+    cat_level: { en: "Level Design", ko: "레벨 디자인", zh: "关卡设计" },
+    cat_3d: { en: "3D · Lighting", ko: "3D · 라이팅", zh: "3D · 灯光" },
+
+    work_desert_title: { en: "Desert Battle Scene", ko: "사막 전투 씬 연출", zh: "沙漠战斗场景" },
+    work_desert_desc: {
+      en: "A Blender scene staging tanks and explosion effects over desert terrain.",
+      ko: "사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다.",
+      zh: "在沙漠地形上融合坦克与爆炸特效的 Blender 场景作品。"
+    },
+    work_space_title: { en: "Space Supply Crate Lighting", ko: "스페이스 보급 상자 라이팅", zh: "太空补给箱灯光" },
+    work_space_desc: {
+      en: "A Blender lighting study of glowing canisters and supply crates in a dark space.",
+      ko: "어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다.",
+      zh: "在黑暗空间中用灯光表现发光罐体与补给箱的 Blender 作品。"
+    },
+    work_3_title: { en: "Work Title 3", ko: "작품 제목 3", zh: "作品标题 3" },
+    work_3_desc: {
+      en: "Describe the level's flow, tension curve and reward placement. (placeholder)",
+      ko: "레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)",
+      zh: "请填写关卡的动线、紧张感曲线与奖励布局等设计意图。（临时）"
+    },
+    work_4_title: { en: "Work Title 4", ko: "작품 제목 4", zh: "作品标题 4" },
+    work_4_desc: {
+      en: "Introduces a case of improving screen flow or interaction. (placeholder)",
+      ko: "화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)",
+      zh: "介绍界面流程或交互改进案例。（临时）"
+    },
+    work_5_title: { en: "Work Title 5", ko: "작품 제목 5", zh: "作品标题 5" },
+    work_5_desc: {
+      en: "An experiment using engine features such as shaders and physics. (placeholder)",
+      ko: "셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)",
+      zh: "利用着色器、物理等引擎功能的实验作品。（临时）"
+    },
+    work_6_title: { en: "Work Title 6", ko: "작품 제목 6", zh: "作品标题 6" },
+    work_6_desc: {
+      en: "Covers the level production process from blockout to final layout. (placeholder)",
+      ko: "블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)",
+      zh: "记录从白模到最终摆放的关卡制作过程。（临时）"
+    }
+  };
+
+  var LANGS = ["en", "ko", "zh"];
+  var current = "ko";
+
+  try {
+    var saved = localStorage.getItem("lang");
+    if (LANGS.indexOf(saved) > -1) current = saved;
+  } catch (e) { /* storage unavailable: keep default */ }
+
+  function t(key) {
+    var entry = DICT[key];
+    if (!entry) return key;
+    return entry[current] || entry.ko || key;
+  }
+
+  function apply() {
+    document.documentElement.lang = current === "zh" ? "zh-CN" : current;
+
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      el.textContent = t(el.getAttribute("data-i18n"));
+    });
+
+    document.querySelectorAll(".lang-switch [data-lang]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === current));
+    });
+
+    document.dispatchEvent(new CustomEvent("langchange", { detail: current }));
+  }
+
+  function set(lang) {
+    if (LANGS.indexOf(lang) < 0) return;
+    current = lang;
+    try { localStorage.setItem("lang", lang); } catch (e) { /* ignore */ }
+    apply();
+  }
+
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".lang-switch [data-lang]") : null;
+    if (btn) set(btn.getAttribute("data-lang"));
+  });
+
+  window.BB_I18N = {
+    t: t,
+    set: set,
+    get lang() { return current; }
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", apply);
+  } else {
+    apply();
+  }
+})();
