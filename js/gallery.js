@@ -14,16 +14,10 @@
   works.forEach(function (work) {
     var img = work.getAttribute("data-img");
     if (img) {
-      work.querySelector(".work-media").style.backgroundImage = 'url("' + img + '")';
+      var media = work.querySelector(".work-media");
+      media.style.backgroundImage = 'url("' + img + '")';
+      media.classList.add("photo");
     }
-  });
-
-  // Hover concept panel: each card reveals its one-line concept, taken from data-desc.
-  works.forEach(function (work) {
-    var reveal = document.createElement("span");
-    reveal.className = "work-reveal";
-    reveal.textContent = work.getAttribute("data-desc") || "";
-    work.appendChild(reveal);
   });
 
   // Category filter
@@ -49,7 +43,7 @@
 
       var img = work.getAttribute("data-img");
       if (img) {
-        caseMedia.setAttribute("style", "background: url('" + img + "') center / cover no-repeat;");
+        caseMedia.setAttribute("style", "background: #0d0d11 url('" + img + "') center / contain no-repeat;");
       } else {
         caseMedia.setAttribute("style", work.getAttribute("style") || "");
       }
