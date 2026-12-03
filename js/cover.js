@@ -39,10 +39,26 @@
     }
   }
 
-  function setPointer(e) {
+  // Position of the pointer inside the canvas, from its position in the window.
+  function locatePointer() {
     var rect = canvas.getBoundingClientRect();
-    pointer.x = e.clientX - rect.left;
-    pointer.y = e.clientY - rect.top;
+    pointer.x = pointer.clientX - rect.left;
+    pointer.y = pointer.clientY - rect.top;
+  }
+
+  // Scrolling moves the canvas under a still mouse: keep the dot ring under the cursor.
+  window.addEventListener("scroll", function () {
+    if (!pointer.active) return;
+    locatePointer();
+    var cover = canvas.parentElement;
+    cover.style.setProperty("--mx", pointer.x + "px");
+    cover.style.setProperty("--my", pointer.y + "px");
+  }, { passive: true });
+
+  function setPointer(e) {
+    pointer.clientX = e.clientX;
+    pointer.clientY = e.clientY;
+    locatePointer();
     pointer.active = true;
     // Move the CSS spotlight with the pointer.
     var cover = canvas.parentElement;

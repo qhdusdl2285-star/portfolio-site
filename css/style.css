@@ -229,42 +229,38 @@ main.home { padding: 0; }
   cursor: crosshair;
 }
 
-/* Name and button sit around the middle; the keywords sit low, well apart from them. */
+/* Name, keywords and button read as one left-aligned block. The padding puts the middle of the
+   name on the middle of the screen (57px is the header). */
 .cover-text {
+  --title: clamp(40px, min(8vw, 12vh), 88px);
   position: absolute;
   top: 0;
-  bottom: 14vh;
+  bottom: 0;
   left: 0;
   right: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  padding-top: calc(52.5vh - 57px - var(--title) * 0.525);
   pointer-events: none;
 }
 
-.cover-title {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-}
-
 .cover-text h1 {
-  font-size: clamp(48px, 8vw, 88px);
+  font-size: var(--title);
   font-weight: 600;
   line-height: 1.05;
-  margin: 0;
+  margin: 0 0 2.2vh;
   letter-spacing: -0.03em;
 }
 
-.cover-text .btn { pointer-events: auto; margin-top: 24px; }
+.cover-text .btn { pointer-events: auto; margin-top: 3vh; }
 
 /* --lit runs from 0 to 1 with the scroll position (set by js/home.js). */
 .keywords {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(24px, min(4.4vw, 6vh), 48px);
+  font-size: clamp(22px, min(6vw, 4.6vh), 40px);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
