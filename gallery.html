@@ -3,86 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>포트폴리오 - 갤러리</title>
+  <title data-i18n="title_gallery">포트폴리오 - 갤러리</title>
   <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인 작품 갤러리">
   <link rel="stylesheet" href="css/style.css?v=6">
   <link rel="stylesheet" href="css/gallery.css?v=7">
+  <script src="js/i18n.js?v=1"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
       <a class="brand" href="index.html">BakBoyeon</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav_menu">메뉴</button>
       <nav id="nav">
         <ul class="nav-links">
-          <li><a href="index.html">홈</a></li>
-          <li><a href="about.html">소개</a></li>
-          <li><a href="gallery.html" aria-current="page">갤러리</a></li>
-          <li><a href="contact.html">문의</a></li>
+          <li><a href="index.html" data-i18n="nav_home">홈</a></li>
+          <li><a href="about.html" data-i18n="nav_about">소개</a></li>
+          <li><a href="gallery.html" aria-current="page" data-i18n="nav_gallery">갤러리</a></li>
+          <li><a href="contact.html" data-i18n="nav_contact">문의</a></li>
         </ul>
       </nav>
-      <span class="header-meta">KR</span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
     </div>
   </header>
 
   <main>
     <div class="container">
-      <h1 class="page-title">작품 갤러리</h1>
+      <h1 class="page-title" data-i18n="gallery_title">작품 갤러리</h1>
 
-      <div class="filters" role="group" aria-label="분야 필터">
-        <button class="chip filter-btn" type="button" data-filter="all" aria-pressed="true">전체<sup class="filter-count">6</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="ui" aria-pressed="false">UI/UX<sup class="filter-count">1</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="engine" aria-pressed="false">게임 엔진<sup class="filter-count">1</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="level" aria-pressed="false">레벨 디자인<sup class="filter-count">2</sup></button>
-        <button class="chip filter-btn" type="button" data-filter="3d" aria-pressed="false">3D · 라이팅<sup class="filter-count">2</sup></button>
+      <div class="filters" role="group" aria-label="Filter">
+        <button class="chip filter-btn" type="button" data-filter="all" aria-pressed="true"><span data-i18n="filter_all">전체</span><sup class="filter-count">6</sup></button>
+        <button class="chip filter-btn" type="button" data-filter="ui" aria-pressed="false"><span data-i18n="filter_ui">UI/UX</span><sup class="filter-count">1</sup></button>
+        <button class="chip filter-btn" type="button" data-filter="engine" aria-pressed="false"><span data-i18n="filter_engine">게임 엔진</span><sup class="filter-count">1</sup></button>
+        <button class="chip filter-btn" type="button" data-filter="level" aria-pressed="false"><span data-i18n="filter_level">레벨 디자인</span><sup class="filter-count">2</sup></button>
+        <button class="chip filter-btn" type="button" data-filter="3d" aria-pressed="false"><span data-i18n="filter_3d">3D · 라이팅</span><sup class="filter-count">2</sup></button>
 
-        <div class="view-toggle" role="group" aria-label="보기 방식">
-          <button class="chip" type="button" data-view="grid" aria-pressed="true">그리드</button>
-          <button class="chip" type="button" data-view="cinema" aria-pressed="false">시네마</button>
+        <div class="view-toggle" role="group" aria-label="View">
+          <button class="chip" type="button" data-view="grid" aria-pressed="true" data-i18n="view_grid">그리드</button>
+          <button class="chip" type="button" data-view="cinema" aria-pressed="false" data-i18n="view_cinema">시네마</button>
         </div>
       </div>
 
       <div class="bento" id="bento">
-        <button class="work" type="button" data-cat="3d" data-title="사막 전투 씬 연출" data-desc="사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261123-01.jpg">
+        <button class="work" type="button" data-cat="3d" data-key="work_desert" data-img="works/261123-01.jpg">
           <span class="work-thumb"><span class="work-media" aria-hidden="true"></span></span>
-          <span class="work-caption">사막 전투 씬 연출</span>
+          <span class="work-caption" data-i18n="work_desert_title">사막 전투 씬 연출</span>
         </button>
 
-        <button class="work" type="button" data-cat="3d" data-title="스페이스 보급 상자 라이팅" data-desc="어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261130-01.jpg">
+        <button class="work" type="button" data-cat="3d" data-key="work_space" data-img="works/261130-01.jpg">
           <span class="work-thumb"><span class="work-media" aria-hidden="true"></span></span>
-          <span class="work-caption">스페이스 보급 상자 라이팅</span>
+          <span class="work-caption" data-i18n="work_space_title">스페이스 보급 상자 라이팅</span>
         </button>
 
-        <button class="work" type="button" data-cat="level" data-title="작품 제목 3" data-desc="레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)" data-label="레벨 디자인">
+        <button class="work" type="button" data-cat="level" data-key="work_3">
           <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(160deg, #13a88a, #0d5c4b);"></span></span>
-          <span class="work-caption">작품 제목 3</span>
+          <span class="work-caption" data-i18n="work_3_title">작품 제목 3</span>
         </button>
 
-        <button class="work" type="button" data-cat="ui" data-title="작품 제목 4" data-desc="화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)" data-label="UI/UX">
+        <button class="work" type="button" data-cat="ui" data-key="work_4">
           <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #b04bff, #ff5a9e);"></span></span>
-          <span class="work-caption">작품 제목 4</span>
+          <span class="work-caption" data-i18n="work_4_title">작품 제목 4</span>
         </button>
 
-        <button class="work" type="button" data-cat="engine" data-title="작품 제목 5" data-desc="셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)" data-label="게임 엔진">
+        <button class="work" type="button" data-cat="engine" data-key="work_5">
           <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #2f6bff, #6a3cff);"></span></span>
-          <span class="work-caption">작품 제목 5</span>
+          <span class="work-caption" data-i18n="work_5_title">작품 제목 5</span>
         </button>
 
-        <button class="work" type="button" data-cat="level" data-title="작품 제목 6" data-desc="블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)" data-label="레벨 디자인">
+        <button class="work" type="button" data-cat="level" data-key="work_6">
           <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #ffb84d, #ff7a3d);"></span></span>
-          <span class="work-caption">작품 제목 6</span>
+          <span class="work-caption" data-i18n="work_6_title">작품 제목 6</span>
         </button>
       </div>
 
-      <section class="cinema" id="cinema" aria-label="시네마 보기" hidden>
+      <section class="cinema" id="cinema" aria-label="Cinema" hidden>
         <div class="cinema-stage">
-          <button class="cinema-btn cinema-prev" type="button" id="cinema-prev" aria-label="이전 작품">←</button>
+          <button class="cinema-btn cinema-prev" type="button" id="cinema-prev" aria-label="Previous">←</button>
           <div class="cinema-strip">
             <div class="film film-side film-left" id="film-prev"><div class="film-media" id="film-prev-media" aria-hidden="true"></div></div>
             <div class="film film-main" id="film-cur"><div class="film-media" id="cinema-media" aria-hidden="true"><video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video></div></div>
             <div class="film film-side film-right" id="film-next"><div class="film-media" id="film-next-media" aria-hidden="true"></div></div>
           </div>
-          <button class="cinema-btn cinema-forward" type="button" id="cinema-forward" aria-label="다음 작품">→</button>
+          <button class="cinema-btn cinema-forward" type="button" id="cinema-forward" aria-label="Next">→</button>
         </div>
         <div class="cinema-caption">
           <p class="cinema-cat" id="cinema-cat"></p>
@@ -96,7 +101,7 @@
   <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-title">
     <div class="case-wrap">
       <div class="case-media" id="case-media" aria-hidden="true"></div>
-      <button class="case-close" type="button" id="case-close" aria-label="닫기">✕</button>
+      <button class="case-close" type="button" id="case-close" aria-label="Close">✕</button>
     </div>
     <div class="case-content">
       <p class="work-cat" id="case-cat"></p>
@@ -110,6 +115,6 @@
   </footer>
 
   <script src="js/main.js" defer></script>
-  <script src="js/gallery.js?v=6" defer></script>
+  <script src="js/gallery.js?v=7" defer></script>
 </body>
 </html>
