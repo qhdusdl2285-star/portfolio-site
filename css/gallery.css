@@ -130,10 +130,6 @@
 body.cinema-mode { background: #000; }
 body.cinema-mode::before { background: none; }
 
-body.cinema-mode .site-header {
-  background: #000;
-  border-bottom-color: rgba(255, 255, 255, 0.06);
-}
 
 .cinema {
   position: relative;
