@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>작품 편집</title>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/gallery.css?v=8">
+  <style>
+    .edit-wrap { padding-top: 32px; }
+
+    .token-box {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 24px;
+      background: var(--glass);
+    }
+
+    .token-box p { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+
+    .token-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .token-row input,
+    .edit-meta select,
+    .edit-meta input {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font: inherit;
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .token-row input { flex: 1; min-width: 220px; }
+
+    .edit-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .edit-bar .spacer { flex: 1; }
+
+    .edit-status {
+      min-height: 1.5em;
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .edit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 28px 16px;
+    }
+
+    .edit-card { position: relative; display: flex; flex-direction: column; gap: 8px; }
+
+    .edit-tools {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      display: flex;
+      gap: 4px;
+    }
+
+    .edit-tool {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .edit-tool:hover { background: #fff; color: #000; }
+
+    .edit-title,
+    .edit-desc {
+      margin: 0;
+      outline: none;
+      border-bottom: 1px dashed transparent;
+    }
+
+    .edit-title { font-size: 13px; font-weight: 500; color: #fff; }
+    .edit-desc { font-size: 12px; color: var(--muted); min-height: 2.4em; }
+
+    .edit-title:focus,
+    .edit-desc:focus { border-bottom-color: var(--accent); }
+
+    .edit-meta { display: flex; gap: 6px; align-items: center; }
+    .edit-meta input { flex: 1; }
+
+    .edit-meta .chip { padding: 6px 10px; font-size: 12px; }
+
+    .edit-empty { color: var(--muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">BakBoyeon</a>
+      <span class="edit-badge" style="margin-left:auto;font-size:11px;letter-spacing:.12em;color:var(--muted);">EDIT</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="container edit-wrap">
+      <h1 class="page-title">작품 편집</h1>
+      <p class="page-lead">카드의 글씨를 직접 클릭해 고치고, 화살표로 순서를 바꾸세요. 완료 후 저장을 누르면 사이트에 몇 분 안에 반영됩니다.</p>
+
+      <section class="token-box" id="token-box" hidden>
+        <p>GitHub 토큰을 입력하세요. 이 저장소의 Contents 쓰기 권한만 있는 fine-grained 토큰이면 충분합니다. 토큰은 이 브라우저에만 저장됩니다.</p>
+        <div class="token-row">
+          <input type="password" id="token-input" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+          <button class="btn btn-primary" type="button" id="token-save">토큰 저장</button>
+        </div>
+      </section>
+
+      <div class="edit-bar">
+        <button class="chip" type="button" data-edit-lang="ko" aria-pressed="true">KR</button>
+        <button class="chip" type="button" data-edit-lang="en" aria-pressed="false">EN</button>
+        <button class="chip" type="button" data-edit-lang="zh" aria-pressed="false">中文</button>
+        <button class="chip" type="button" id="add-work">+ 작품 추가</button>
+        <span class="spacer"></span>
+        <button class="chip" type="button" id="clear-token">토큰 지우기</button>
+        <button class="btn btn-primary" type="button" id="save">저장</button>
+      </div>
+
+      <p class="edit-status" id="edit-status" role="status" aria-live="polite"></p>
+
+      <div class="edit-grid" id="edit-grid"></div>
+    </div>
+  </main>
+
+  <script src="js/edit.js?v=1" defer></script>
+</body>
+</html>
