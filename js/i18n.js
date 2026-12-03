@@ -112,6 +112,7 @@
   };
 
   var LANGS = ["en", "ko", "zh"];
+  var LABELS = { en: "EN", ko: "KR", zh: "中文" };
   var current = "ko";
 
   try {
@@ -132,8 +133,13 @@
       el.textContent = t(el.getAttribute("data-i18n"));
     });
 
-    document.querySelectorAll(".lang-switch [data-lang]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed", String(btn.getAttribute("data-lang") === current));
+    // The toggle shows the current language; the dropdown lists only the others.
+    document.querySelectorAll("[data-lang-toggle]").forEach(function (btn) {
+      btn.textContent = LABELS[current];
+    });
+
+    document.querySelectorAll(".lang-menu [data-lang]").forEach(function (btn) {
+      btn.parentElement.hidden = btn.getAttribute("data-lang") === current;
     });
 
     document.dispatchEvent(new CustomEvent("langchange", { detail: current }));
@@ -146,9 +152,40 @@
     apply();
   }
 
+  function closeMenus() {
+    document.querySelectorAll("[data-lang-toggle]").forEach(function (btn) {
+      btn.setAttribute("aria-expanded", "false");
+    });
+    document.querySelectorAll(".lang-menu").forEach(function (menu) {
+      menu.hidden = true;
+    });
+  }
+
   document.addEventListener("click", function (e) {
-    var btn = e.target.closest ? e.target.closest(".lang-switch [data-lang]") : null;
-    if (btn) set(btn.getAttribute("data-lang"));
+    if (!e.target.closest) return;
+
+    var toggle = e.target.closest("[data-lang-toggle]");
+    if (toggle) {
+      var menu = toggle.parentElement.querySelector(".lang-menu");
+      var open = toggle.getAttribute("aria-expanded") !== "true";
+      closeMenus();
+      toggle.setAttribute("aria-expanded", String(open));
+      if (menu) menu.hidden = !open;
+      return;
+    }
+
+    var option = e.target.closest(".lang-menu [data-lang]");
+    if (option) {
+      closeMenus();
+      set(option.getAttribute("data-lang"));
+      return;
+    }
+
+    if (!e.target.closest(".lang-switch")) closeMenus();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeMenus();
   });
 
   window.BB_I18N = {
