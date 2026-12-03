@@ -447,16 +447,38 @@
       });
     }
 
+    // Full reset: every card back to size, position, sharpness and full opacity.
+    function resetAll() {
+      clearBlur();
+      clearRowHover();
+    }
+
+    // Hovering a card: reset the other rows (so no stale expansion stays), then apply this card's effect.
     grid.addEventListener("pointerover", function (e) {
       var card = e.target.closest ? e.target.closest(".card") : null;
       if (!card) return;
+      grid.querySelectorAll(".row").forEach(function (row) {
+        if (row !== card.parentElement) row.style.gridTemplateColumns = "";
+      });
       applyBlur(card);
       setRowHover(card);
     });
-    grid.addEventListener("pointerleave", function () {
-      clearBlur();
-      clearRowHover();
+
+    // Leaving a card to anything outside the grid, or leaving the grid itself, resets everything.
+    grid.querySelectorAll(".card").forEach(function (card) {
+      card.addEventListener("pointerleave", function (e) {
+        var next = e.relatedTarget;
+        if (!next || !next.closest || !next.closest(".card")) resetAll();
+      });
     });
+
+    grid.addEventListener("pointerleave", resetAll);
+
+    // Safety net: if the pointer is anywhere outside the grid, nothing stays hovered.
+    document.addEventListener("pointermove", function (e) {
+      if (!e.target.closest || !e.target.closest("#grid")) resetAll();
+    });
+    document.addEventListener("pointerleave", resetAll);
 
     // ---------- Cinematic ----------
     function renderCinema() {
