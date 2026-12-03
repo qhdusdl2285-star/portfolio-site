@@ -62,24 +62,27 @@
     .view-group { margin-left: auto; display: flex; gap: 14px; }
 
     /* ---------- Grid view ---------- */
-    .grid-wrap { padding: 8px 24px 80px; }
+    .grid-wrap { padding: 16px 56px 110px; }
+
+    /* Every row is a fixed 5-column grid. Hover only changes the hovered column's share
+       inside its row (set from JS), so the last row never stretches. */
     .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 28px;
-      align-items: flex-start;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0 20px;
+      margin-bottom: 56px;
+      align-items: start;
+      transition: grid-template-columns var(--move) var(--ease);
     }
     .card {
-      flex: 1 1 0;
       min-width: 0;
       background: none;
       border: 0;
       padding: 0;
       text-align: left;
       cursor: pointer;
-      transition: flex-grow var(--move) var(--ease), filter var(--move) var(--ease), opacity var(--move) var(--ease);
+      transition: filter var(--move) var(--ease), opacity var(--move) var(--ease);
     }
-    .card:hover { flex-grow: 1.8; }
     .thumb {
       position: relative;
       aspect-ratio: 16 / 9;
@@ -220,7 +223,8 @@
 
     @media (max-width: 640px) {
       .topnav { display: none; }
-      .row { gap: 6px; }
+      .grid-wrap { padding: 16px 16px 80px; }
+      .row { gap: 0 8px; margin-bottom: 36px; }
       .cap { font-size: 10px; }
       .side { display: none; }
       .screen { width: 100%; }
@@ -424,11 +428,35 @@
       });
     }
 
+    // Hovered card's column in its row gets a larger share; the others in that row shrink.
+    var HOVER_FR = 1.8;
+
+    function setRowHover(card) {
+      var row = card.parentElement;
+      var hoveredCol = +card.dataset.c;
+      var cols = [];
+      for (var i = 0; i < COLS; i++) {
+        cols.push("minmax(0, " + (i === hoveredCol ? HOVER_FR : 1) + "fr)");
+      }
+      row.style.gridTemplateColumns = cols.join(" ");
+    }
+
+    function clearRowHover() {
+      grid.querySelectorAll(".row").forEach(function (row) {
+        row.style.gridTemplateColumns = "";
+      });
+    }
+
     grid.addEventListener("pointerover", function (e) {
       var card = e.target.closest ? e.target.closest(".card") : null;
-      if (card) applyBlur(card);
+      if (!card) return;
+      applyBlur(card);
+      setRowHover(card);
     });
-    grid.addEventListener("pointerleave", clearBlur);
+    grid.addEventListener("pointerleave", function () {
+      clearBlur();
+      clearRowHover();
+    });
 
     // ---------- Cinematic ----------
     function renderCinema() {
