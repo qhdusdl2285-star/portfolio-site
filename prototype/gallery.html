@@ -121,7 +121,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1400px;
+      perspective: 1000px;
       -webkit-mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
               mask-image: radial-gradient(ellipse 75% 82% at 50% 50%, #000 58%, transparent 100%);
     }
@@ -157,10 +157,28 @@
       background: #050505;
       cursor: pointer;
     }
-    .side.left { margin-right: -1px; transform: rotateY(-32deg); transform-origin: right center; }
-    .side.right { margin-left: -1px; transform: rotateY(32deg); transform-origin: left center; }
+    /* Concave wrap: the outer edges of the side panels come toward the viewer. */
+    .side.left { margin-right: -1px; transform: rotateY(40deg); transform-origin: right center; }
+    .side.right { margin-left: -1px; transform: rotateY(-40deg); transform-origin: left center; }
 
-    .side .media { filter: blur(3px) brightness(0.6); transform: scale(1.05); }
+    /* Side panels: the current work stretched out and heavily blurred, so the light just spreads. */
+    .side .media {
+      filter: blur(28px) brightness(0.5);
+      transform: scale(1.25);
+    }
+
+    /* Soft edges on every panel, so no hard rectangle is visible. */
+    .side,
+    .screen {
+      -webkit-mask-image:
+        linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+        linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+      -webkit-mask-composite: source-in;
+              mask-image:
+        linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent),
+        linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+              mask-composite: intersect;
+    }
     .side::after {
       content: "";
       position: absolute;
@@ -547,8 +565,9 @@
       var next = visible[(idx + 1) % n];
 
       crossFade(screenMedia, bgOf(item));
-      crossFade(sideLeftMedia, bgOf(prev));
-      crossFade(sideRightMedia, bgOf(next));
+      // Side panels continue the current work, blurred, so the screen wraps around the viewer.
+      crossFade(sideLeftMedia, bgOf(item));
+      crossFade(sideRightMedia, bgOf(item));
 
       document.getElementById("counter").textContent = (idx + 1) + " / " + n;
       document.getElementById("cur-title").textContent = item.title;
