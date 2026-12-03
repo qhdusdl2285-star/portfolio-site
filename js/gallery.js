@@ -60,6 +60,39 @@
     }
   });
 
+  // Distance blur: the farther a card is from the hovered one, the softer it gets.
+  var BLUR_PER_PX = 1 / 110; // blur added per pixel of distance between card centres
+  var BLUR_MAX = 6;          // px
+
+  function centreOf(el) {
+    var r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function applyBlur(hovered) {
+    var c = centreOf(hovered);
+    works.forEach(function (w) {
+      if (w.hidden) return;
+      if (w === hovered) {
+        w.style.filter = "none";
+        return;
+      }
+      var p = centreOf(w);
+      var d = Math.hypot(p.x - c.x, p.y - c.y);
+      var b = Math.min(d * BLUR_PER_PX, BLUR_MAX);
+      w.style.filter = b > 0.2 ? "blur(" + b.toFixed(2) + "px)" : "none";
+    });
+  }
+
+  function clearBlur() {
+    works.forEach(function (w) { w.style.filter = ""; });
+  }
+
+  works.forEach(function (w) {
+    w.addEventListener("pointerenter", function () { applyBlur(w); });
+  });
+  bento.addEventListener("pointerleave", clearBlur);
+
   function applyFilter() {
     works.forEach(function (work) {
       var match = currentFilter === "all" || work.getAttribute("data-cat") === currentFilter;
