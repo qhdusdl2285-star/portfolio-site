@@ -1,10 +1,12 @@
 (function () {
   "use strict";
 
-  var works = Array.prototype.slice.call(document.querySelectorAll(".work"));
+  // Works come from content.json, so the grid can be edited without touching code.
+  var DATA_URL = "content.json";
+
+  var bento = document.getElementById("bento");
   var filterButtons = document.querySelectorAll(".filter-btn");
   var viewButtons = document.querySelectorAll("[data-view]");
-  var bento = document.getElementById("bento");
   var cinema = document.getElementById("cinema");
   var cinemaMedia = document.getElementById("cinema-media");
   var cinemaVideo = document.getElementById("cinema-video");
@@ -24,46 +26,121 @@
   var caseTitle = document.getElementById("case-title");
   var caseDesc = document.getElementById("case-desc");
 
+  var works = [];          // all .work elements, in order
   var currentFilter = "all";
   var currentView = "grid";
-  var visible = [];
+  var visible = [];        // works that pass the current filter
   var cinemaIndex = 0;
 
-  // Set photo and video sources in JS so paths resolve from this page.
-  works.forEach(function (work) {
-    var media = work.querySelector(".work-media");
-    var img = work.getAttribute("data-img");
-    var video = work.getAttribute("data-video");
-    var thumb = work.querySelector(".work-thumb");
+  // ---------- Text helpers ----------
+  function tr(key) {
+    return window.BB_I18N ? window.BB_I18N.t(key) : key;
+  }
 
-    if (img && media) {
-      media.style.backgroundImage = 'url("' + img + '")';
-      media.classList.add("photo");
+  function currentLang() {
+    return window.BB_I18N ? window.BB_I18N.lang : "ko";
+  }
+
+  // Pick the text for the current language, falling back to Korean.
+  function pick(obj) {
+    if (!obj) return "";
+    return obj[currentLang()] || obj.ko || "";
+  }
+
+  function titleOf(work) { return pick(work._item.title); }
+  function descOf(work) { return pick(work._item.desc); }
+  function catOf(work) { return tr("cat_" + work._item.cat); }
+
+  // ---------- Media helpers ----------
+  // Paint a work's picture (image or gradient) onto any element with the .work-media look.
+  function paint(el, item) {
+    if (item.image) {
+      el.style.backgroundImage = 'url("' + item.image + '")';
+      el.style.removeProperty("--media");
+    } else {
+      el.style.backgroundImage = "";
+      el.style.setProperty("--media", item.gradient || "none");
     }
+  }
 
-    if (video && thumb) {
-      var el = document.createElement("video");
-      el.className = "work-video";
-      el.muted = true;
-      el.loop = true;
-      el.playsInline = true;
-      el.preload = "none";
-      el.src = video;
-      thumb.appendChild(el);
+  // ---------- Build the grid from data ----------
+  function buildWorks(items) {
+    bento.innerHTML = "";
 
-      // Hover plays the video; leaving pauses it and returns to the still.
-      work.addEventListener("pointerenter", function () {
-        work.classList.add("is-playing");
-        el.play().catch(function () {});
-      });
-      work.addEventListener("pointerleave", function () {
-        el.pause();
-        work.classList.remove("is-playing");
-      });
-    }
-  });
+    works = items.map(function (item) {
+      var btn = document.createElement("button");
+      btn.className = "work light";
+      btn.type = "button";
+      btn.setAttribute("data-cat", item.cat);
+      btn._item = item;
 
-  // Distance blur: the farther a card is from the hovered one, the softer it gets.
+      var thumb = document.createElement("span");
+      thumb.className = "work-thumb";
+      var media = document.createElement("span");
+      media.className = "work-media";
+      media.setAttribute("aria-hidden", "true");
+      paint(media, item);
+      thumb.appendChild(media);
+
+      var caption = document.createElement("span");
+      caption.className = "work-caption";
+
+      btn.appendChild(thumb);
+      btn.appendChild(caption);
+      bento.appendChild(btn);
+
+      if (item.video) {
+        var el = document.createElement("video");
+        el.className = "work-video";
+        el.muted = true;
+        el.loop = true;
+        el.playsInline = true;
+        el.preload = "none";
+        el.src = item.video;
+        thumb.appendChild(el);
+
+        // Hover plays the video; leaving pauses it and returns to the still.
+        btn.addEventListener("pointerenter", function () {
+          btn.classList.add("is-playing");
+          el.play().catch(function () {});
+        });
+        btn.addEventListener("pointerleave", function () {
+          el.pause();
+          btn.classList.remove("is-playing");
+        });
+      }
+
+      // Distance blur: the farther a card is from the hovered one, the softer it gets.
+      btn.addEventListener("pointerenter", function () { applyBlur(btn); });
+      btn.addEventListener("click", function () { openDetail(btn); });
+
+      return btn;
+    });
+
+    refreshTexts();
+    updateCounts();
+    applyFilter();
+  }
+
+  // Captions and category labels follow the selected language.
+  function refreshTexts() {
+    works.forEach(function (work) {
+      work.querySelector(".work-caption").textContent = titleOf(work);
+    });
+  }
+
+  function updateCounts() {
+    filterButtons.forEach(function (btn) {
+      var key = btn.getAttribute("data-filter");
+      var count = key === "all"
+        ? works.length
+        : works.filter(function (w) { return w.getAttribute("data-cat") === key; }).length;
+      var sup = btn.querySelector(".filter-count");
+      if (sup) sup.textContent = String(count);
+    });
+  }
+
+  // ---------- Distance blur ----------
   var BLUR_PER_PX = 1 / 110; // blur added per pixel of distance between card centres
   var BLUR_MAX = 6;          // px
 
@@ -91,11 +168,9 @@
     works.forEach(function (w) { w.style.filter = ""; });
   }
 
-  works.forEach(function (w) {
-    w.addEventListener("pointerenter", function () { applyBlur(w); });
-  });
   bento.addEventListener("pointerleave", clearBlur);
 
+  // ---------- Filters ----------
   function applyFilter() {
     works.forEach(function (work) {
       var match = currentFilter === "all" || work.getAttribute("data-cat") === currentFilter;
@@ -123,48 +198,25 @@
     cinemaVideo.hidden = true;
   }
 
-  // Translated copy comes from js/i18n.js, keyed by each work's data-key.
-  function tr(key) {
-    return window.BB_I18N ? window.BB_I18N.t(key) : key;
-  }
-
-  function titleOf(work) { return tr(work.getAttribute("data-key") + "_title"); }
-  function descOf(work) { return tr(work.getAttribute("data-key") + "_desc"); }
-  function catOf(work) { return tr("cat_" + work.getAttribute("data-cat")); }
-
-  // Paint a work's picture onto one film frame.
-  function setFrame(frame, work) {
-    var img = work.getAttribute("data-img");
-    var media = work.querySelector(".work-media");
-    frame.classList.toggle("photo", !!img);
-    if (img) {
-      frame.style.backgroundImage = 'url("' + img + '")';
-      frame.style.removeProperty("--media");
-    } else {
-      frame.style.backgroundImage = "";
-      frame.style.setProperty("--media", media ? media.style.getPropertyValue("--media") : "");
-    }
-  }
-
   function renderCinema() {
     if (!visible.length) return;
     var n = visible.length;
     var work = visible[cinemaIndex];
-    var video = work.getAttribute("data-video");
+    var item = work._item;
     var prev = visible[(cinemaIndex - 1 + n) % n];
     var next = visible[(cinemaIndex + 1) % n];
 
     stopCinemaVideo();
-    setFrame(cinemaMedia, work);
-    setFrame(filmPrevMedia, prev);
-    setFrame(filmNextMedia, next);
+    paint(cinemaMedia, item);
+    paint(filmPrevMedia, prev._item);
+    paint(filmNextMedia, next._item);
 
     // Side frames only make sense when there is more than one work.
     filmPrev.hidden = n < 2;
     filmNext.hidden = n < 2;
 
-    if (video) {
-      cinemaVideo.src = video;
+    if (item.video) {
+      cinemaVideo.src = item.video;
       cinemaVideo.hidden = false;
       cinemaVideo.play().catch(function () {});
     }
@@ -215,22 +267,19 @@
   });
 
   // ---------- Detail dialog (grid click) ----------
-  works.forEach(function (work) {
-    work.addEventListener("click", function () {
-      if (!dialog || !dialog.showModal) return;
-      var img = work.getAttribute("data-img");
-      if (img) {
-        caseMedia.setAttribute("style", "background: #0d0d11 url('" + img + "') center / contain no-repeat;");
-      } else {
-        var m = work.querySelector(".work-media");
-        caseMedia.setAttribute("style", "background: " + (m ? m.style.getPropertyValue("--media") : "#0d0d11") + ";");
-      }
-      caseCat.textContent = catOf(work);
-      caseTitle.textContent = titleOf(work);
-      caseDesc.textContent = descOf(work);
-      dialog.showModal();
-    });
-  });
+  function openDetail(work) {
+    if (!dialog || !dialog.showModal) return;
+    var item = work._item;
+    if (item.image) {
+      caseMedia.setAttribute("style", "background: #0d0d11 url('" + item.image + "') center / contain no-repeat;");
+    } else {
+      caseMedia.setAttribute("style", "background: " + (item.gradient || "#0d0d11") + ";");
+    }
+    caseCat.textContent = catOf(work);
+    caseTitle.textContent = titleOf(work);
+    caseDesc.textContent = descOf(work);
+    dialog.showModal();
+  }
 
   if (closeBtn && dialog) {
     closeBtn.addEventListener("click", function () {
@@ -246,10 +295,23 @@
     });
   }
 
-  // Re-render the cinema caption and frames when the language changes.
+  // Re-render texts when the language changes.
   document.addEventListener("langchange", function () {
+    refreshTexts();
     if (currentView === "cinema") renderCinema();
   });
 
-  applyFilter();
+  // ---------- Load ----------
+  fetch(DATA_URL, { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("content.json " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      buildWorks(data.works || []);
+    })
+    .catch(function (err) {
+      console.error(err);
+      bento.textContent = "작품 목록을 불러오지 못했습니다.";
+    });
 })();
