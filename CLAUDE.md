@@ -19,7 +19,6 @@ index.html      홈(표지): 점 격자 캔버스(cover.js) + 분야 롤러(roll
 about.html      소개: 분야별 카드 (문구는 전부 i18n.js 사전에 있음)
 gallery.html    작품 갤러리: 그리드/시네마 보기, 카테고리 필터, 상세 다이얼로그
 contact.html    문의: 폼(백엔드 없음) + 이메일 링크
-edit.html       작품 편집기(noindex, 내비에 링크 없음, 한국어 전용)
 content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데이터 소스)
 css/style.css   공통 스타일(모든 페이지)
 css/gallery.css 갤러리·편집기 전용
@@ -28,11 +27,23 @@ js/main.js      공통: 모바일 메뉴, 스포트라이트/리플 효과, 이�
 js/cover.js     홈 표지 캔버스 애니메이션
 js/roller.js    홈 분야 롤러 (마지막 li는 첫 항목 복제본: 이음새 없는 루프용)
 js/gallery.js   content.json → 갤러리 렌더링
-js/edit.js      content.json 편집 + GitHub API로 커밋
 works/          실제 작품 이미지 (content.json이 참조)
 images/         work1~9.png: 프로토타입 전용 샘플 (아래 참고)
-prototype/      gallery.html: 초기 갤러리 프로토타입 (사이트에서 링크 안 됨)
+prototype/      gallery.html: 차기 갤러리 (아래 "갤러리 교체 계획" 참고)
 ```
+
+## 갤러리 교체 계획
+
+`prototype/gallery.html`은 갤러리 페이지 업그레이드 기능을 테스트하는 곳입니다.
+나중에 루트의 `gallery.html`(+ `js/gallery.js`, `css/gallery.css`)을 이 프로토타입으로 대체할 예정입니다.
+
+- 프로토타입은 단일 파일입니다. CSS와 JS가 인라인이고, 작품 데이터도 스크립트 안에 하드코딩되어 있습니다(361~375행, 샘플 12개).
+- 현재 사이트와 다른 점: content.json을 읽지 않고, i18n.js·main.js·style.css를 쓰지 않으며, 공통 헤더/내비가 없습니다.
+- 교체할 때 정할 것:
+  - 데이터를 content.json에서 읽을지 (현재 사이트 방식, ko/en/zh 텍스트 포함)
+  - 공통 헤더·내비·언어 전환과 i18n 연결
+  - `images/work*.png` 샘플을 `works/` 실제 이미지로 바꿀지
+- 그 전까지는 프로토타입에서 기능을 다듬고, 루트 갤러리는 크게 손대지 않습니다.
 
 ## 데이터 흐름
 
@@ -64,13 +75,10 @@ prototype/      gallery.html: 초기 갤러리 프로토타입 (사이트에서 
 - `main.js`는 `[data-email]` 요소에 `contact.email`을 넣습니다. HTML에는 같은 주소가 fallback으로 하드코딩되어 있습니다.
 - `gallery.html` 필터 버튼의 `<sup class="filter-count">` 숫자는 하드코딩된 초기값입니다. 로드 후 JS가 덮어씁니다.
 
-### 쓰는 쪽 (edit.html / edit.js)
+### 쓰는 쪽
 
-- 브라우저에서 content.json을 불러와 카드 단위로 편집합니다. 제목·설명은 contentEditable이고, 편집 언어는 ko/en/zh 중 선택합니다. 카테고리, 이미지 경로, 순서, 추가·삭제도 할 수 있습니다.
-- 저장하면 GitHub Contents API(`PUT /repos/qhdusdl2285-star/portfolio-site/contents/content.json`)로 직접 커밋합니다. 사진 업로드는 `works/<timestamp>-<파일명>`으로 커밋합니다.
-- GitHub 토큰은 해당 브라우저의 `localStorage["gh_token"]`에만 저장됩니다.
-- **결과적으로 원격 `main`에 사이트 편집 커밋이 생깁니다** ("Edit works (via /edit)", "Upload works/..."). 로컬 작업 전에 `git pull`로 맞추세요. content.json을 손으로 고칠 때도 원격 변경과 충돌하지 않게 주의하세요.
-- `edit.js`의 `CATS` 목록과 `gallery.html`의 필터 버튼, i18n.js의 `cat_*`/`filter_*` 키는 따로 관리됩니다. 카테고리를 추가하려면 세 곳을 모두 고쳐야 합니다.
+- 웹 편집기(edit.html)는 삭제했습니다. 작품 추가·수정은 content.json과 `works/` 이미지를 직접 고쳐서 커밋합니다.
+- 카테고리를 추가하려면 `gallery.html`의 필터 버튼과 i18n.js의 `cat_*`/`filter_*` 키를 함께 고쳐야 합니다.
 
 ## 다국어 (i18n.js)
 
@@ -89,7 +97,6 @@ prototype/      gallery.html: 초기 갤러리 프로토타입 (사이트에서 
 | about.html | `data-i18n="title_about"` | `title_about` |
 | gallery.html | `data-i18n="title_gallery"` | `title_gallery` |
 | contact.html | `data-i18n="title_contact"` | `title_contact` |
-| edit.html | `<title>작품 편집</title>` (i18n.js를 로드하지 않음) | 없음 |
 
 - HTML에 적힌 한국어 제목은 JS 실행 전과 JS가 꺼진 환경에서 보이는 fallback입니다. 사전의 `ko` 값과 같게 유지하세요.
 - 새 페이지를 추가할 때는 `title_<page>` 키를 사전에 넣고, `<title data-i18n="title_<page>">`로 적어야 합니다.
@@ -100,11 +107,11 @@ prototype/      gallery.html: 초기 갤러리 프로토타입 (사이트에서 
 
 ## images/work1~9.png 사용처
 
-**실제 사이트(index/about/gallery/contact/edit, js, css, content.json)에서는 어디에서도 쓰이지 않습니다.**
+**현재 실제 사이트(index/about/gallery/contact, js, css, content.json)에서는 쓰이지 않습니다.**
 
 유일한 참조는 `prototype/gallery.html`(361~375행)의 샘플 데이터입니다. 이 프로토타입은 `images/work1.png` ~ `work12.png`를 참조하는데, `work10~12.png`는 저장소에 없습니다. 주석에 따르면 이미지가 없으면 어두운 배경으로 보입니다. 실제 작품 이미지는 `works/`에 있고 content.json이 그쪽을 참조합니다.
 
-images/를 정리할 때는 프로토타입을 계속 둘지 함께 정하세요.
+프로토타입이 차기 갤러리이므로 지금은 지우지 마세요. 교체할 때 샘플을 실제 이미지로 바꾼 뒤 정리합니다.
 
 ## 작업 시 주의
 
