@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title_about">포트폴리오 - 소개</title>
   <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인에 관한 소개">
-  <link rel="stylesheet" href="css/style.css?v=6">
-  <script src="js/i18n.js?v=1"></script>
+  <link rel="stylesheet" href="css/style.css?v=7">
+  <script src="js/i18n.js?v=2"></script>
 </head>
 <body class="fit-screen">
   <header class="site-header">
@@ -21,10 +21,12 @@
           <li><a href="contact.html" data-i18n="nav_contact">문의</a></li>
         </ul>
       </nav>
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="ko" aria-pressed="true">KO</button>
-        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      <div class="lang-switch">
+        <button class="lang-current" type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false">KR</button>
+        <ul class="lang-menu" hidden>
+          <li><button type="button" data-lang="en">EN</button></li>
+          <li><button type="button" data-lang="zh">中文</button></li>
+        </ul>
       </div>
     </div>
   </header>
