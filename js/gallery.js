@@ -123,6 +123,15 @@
     cinemaVideo.hidden = true;
   }
 
+  // Translated copy comes from js/i18n.js, keyed by each work's data-key.
+  function tr(key) {
+    return window.BB_I18N ? window.BB_I18N.t(key) : key;
+  }
+
+  function titleOf(work) { return tr(work.getAttribute("data-key") + "_title"); }
+  function descOf(work) { return tr(work.getAttribute("data-key") + "_desc"); }
+  function catOf(work) { return tr("cat_" + work.getAttribute("data-cat")); }
+
   // Paint a work's picture onto one film frame.
   function setFrame(frame, work) {
     var img = work.getAttribute("data-img");
@@ -160,8 +169,8 @@
       cinemaVideo.play().catch(function () {});
     }
 
-    cinemaCat.textContent = work.getAttribute("data-label") || "";
-    cinemaTitle.textContent = work.getAttribute("data-title") || "";
+    cinemaCat.textContent = catOf(work);
+    cinemaTitle.textContent = titleOf(work);
     cinemaCount.textContent = (cinemaIndex + 1) + " / " + n;
   }
 
@@ -216,9 +225,9 @@
         var m = work.querySelector(".work-media");
         caseMedia.setAttribute("style", "background: " + (m ? m.style.getPropertyValue("--media") : "#0d0d11") + ";");
       }
-      caseCat.textContent = work.getAttribute("data-label") || "";
-      caseTitle.textContent = work.getAttribute("data-title") || "";
-      caseDesc.textContent = work.getAttribute("data-desc") || "";
+      caseCat.textContent = catOf(work);
+      caseTitle.textContent = titleOf(work);
+      caseDesc.textContent = descOf(work);
       dialog.showModal();
     });
   });
@@ -236,6 +245,11 @@
       if (!inside) dialog.close();
     });
   }
+
+  // Re-render the cinema caption and frames when the language changes.
+  document.addEventListener("langchange", function () {
+    if (currentView === "cinema") renderCinema();
+  });
 
   applyFilter();
 })();
