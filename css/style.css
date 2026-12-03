@@ -553,6 +553,7 @@ main.home { padding: 0; }
 .contact-form textarea { min-height: 140px; resize: vertical; }
 
 .contact-form button { justify-self: start; }
+.contact-form button:disabled { opacity: 0.5; cursor: progress; }
 
 .form-status {
   font-size: 14px;

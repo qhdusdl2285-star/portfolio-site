@@ -69,15 +69,55 @@
       .catch(function () { /* keep the HTML fallback */ });
   }
 
-  // Contact form: no backend yet, so it only shows a confirmation message.
+  // Contact form: Web3Forms forwards each message to the owner's inbox.
   var form = document.getElementById("contact-form");
   var status = document.getElementById("form-status");
 
   if (form && status) {
+    var button = form.querySelector('button[type="submit"]');
+
+    // data-i18n keeps the message translated if the language changes afterwards.
+    var showStatus = function (key) {
+      status.setAttribute("data-i18n", key);
+      status.textContent = window.BB_I18N ? window.BB_I18N.t(key) : "";
+    };
+
     form.addEventListener("submit", function (event) {
       event.preventDefault();
-      status.textContent = window.BB_I18N ? window.BB_I18N.t("form_sent") : "";
-      form.reset();
+      if (button.disabled) return;
+
+      var payload = {};
+      new FormData(form).forEach(function (value, name) { payload[name] = value; });
+
+      // Without a key nothing can be delivered: say so and keep what was typed.
+      if (!payload.access_key) {
+        showStatus("form_error");
+        return;
+      }
+
+      button.disabled = true;
+      showStatus("form_sending");
+
+      var abort = window.AbortController ? new AbortController() : null;
+      var timer = abort ? setTimeout(function () { abort.abort(); }, 15000) : null;
+
+      fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: abort ? abort.signal : undefined
+      })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data || !data.success) throw new Error("rejected");
+          showStatus("form_sent");
+          form.reset();
+        })
+        .catch(function () { showStatus("form_error"); })
+        .then(function () {
+          clearTimeout(timer);
+          button.disabled = false;
+        });
     });
   }
 })();

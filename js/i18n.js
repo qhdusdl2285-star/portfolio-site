@@ -54,10 +54,12 @@
     label_message: { en: "Message", ko: "메시지", zh: "留言" },
     btn_send: { en: "Send", ko: "보내기", zh: "发送" },
     contact_email: { en: "Email:", ko: "이메일:", zh: "邮箱：" },
-    form_sent: {
-      en: "Message received. (Sending is not connected yet.)",
-      ko: "메시지가 입력되었습니다. (실제 전송 기능은 아직 연결되지 않았습니다)",
-      zh: "已收到留言。（发送功能尚未接入）"
+    form_sending: { en: "Sending…", ko: "보내는 중…", zh: "发送中…" },
+    form_sent: { en: "Your message has been sent. Thank you!", ko: "문의가 전송되었습니다. 감사합니다!", zh: "留言已发送，谢谢！" },
+    form_error: {
+      en: "Could not send. Please use the email address below.",
+      ko: "전송하지 못했습니다. 아래 이메일로 보내 주세요.",
+      zh: "发送失败，请通过下方邮箱联系。"
     },
 
     btn_close: { en: "Close", ko: "닫기", zh: "关闭" },

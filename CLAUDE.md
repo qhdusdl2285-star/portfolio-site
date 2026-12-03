@@ -18,7 +18,7 @@ python -m http.server 8000
 index.html      홈: 왼쪽 정렬 표지(이름 중앙, 아래로 키워드·버튼, 스크롤로 키워드 전환) + 그 아래 갤러리 섹션
 about.html      소개: 분야별 카드 (문구는 전부 i18n.js 사전에 있음)
 gallery.html    갤러리 단독 페이지 (헤더 + 공유 갤러리)
-contact.html    문의: 폼(백엔드 없음) + 이메일 링크
+contact.html    문의: 폼(Web3Forms 전송) + 이메일 링크
 content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데이터 소스)
 css/header.css  공통 헤더(내비·언어 전환), 4개 페이지 모두 로드
 css/style.css   헤더를 제외한 공통 스타일(index/about/contact)
@@ -124,9 +124,9 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=14`, `i18n.js?v=4`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`는 현재 버전 쿼리가 없습니다.
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=15`, `i18n.js?v=5`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요.
 - 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 마크업을 바꿀 때는 4개 페이지를 모두 고치고, 스타일은 `css/header.css`에서 고치세요.
 - `prefers-reduced-motion`을 존중합니다(cover, 홈 스크롤, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
-- 문의 폼은 실제로 전송하지 않습니다(`form_sent` 메시지만 표시).
+- 문의 폼은 Web3Forms(`https://api.web3forms.com/submit`)로 전송합니다. 키는 `contact.html`의 `access_key` 숨김 필드에 넣으며, 비어 있으면 실패 안내(`form_error`)만 표시합니다. 전송 로직은 `js/main.js`에 있습니다.
 - about 페이지 문구 일부와 작품 3~6은 아직 임시(placeholder) 내용입니다.
