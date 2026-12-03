@@ -6,6 +6,7 @@
   <title>포트폴리오 - 갤러리</title>
   <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인 작품 갤러리">
   <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/gallery.css?v=1">
 </head>
 <body>
   <header class="site-header">
@@ -25,9 +26,7 @@
 
   <main>
     <div class="container">
-      <p class="eyebrow">Selected Work</p>
       <h1 class="page-title">작품 갤러리</h1>
-      <p class="page-lead">UI/UX, 게임 엔진, 레벨 디자인 작업을 모았습니다. 카드를 누르면 자세한 설명을 볼 수 있습니다.</p>
 
       <div class="filters" role="group" aria-label="분야 필터">
         <button class="chip filter-btn" type="button" data-filter="all" aria-pressed="true">전체</button>
@@ -35,39 +34,57 @@
         <button class="chip filter-btn" type="button" data-filter="engine" aria-pressed="false">게임 엔진</button>
         <button class="chip filter-btn" type="button" data-filter="level" aria-pressed="false">레벨 디자인</button>
         <button class="chip filter-btn" type="button" data-filter="3d" aria-pressed="false">3D · 라이팅</button>
+
+        <div class="view-toggle" role="group" aria-label="보기 방식">
+          <button class="chip" type="button" data-view="grid" aria-pressed="true">그리드</button>
+          <button class="chip" type="button" data-view="cinema" aria-pressed="false">시네마</button>
+        </div>
       </div>
 
       <div class="bento" id="bento">
-        <button class="work big" type="button" data-cat="3d" data-title="사막 전투 씬 연출" data-desc="사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261123-01.jpg">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">3D · 라이팅</span><span class="work-title">사막 전투 씬 연출</span></span>
+        <button class="work" type="button" data-cat="3d" data-title="사막 전투 씬 연출" data-desc="사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261123-01.jpg">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true"></span></span>
+          <span class="work-caption">사막 전투 씬 연출</span>
         </button>
 
-        <button class="work wide" type="button" data-cat="3d" data-title="스페이스 보급 상자 라이팅" data-desc="어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261130-01.jpg">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">3D · 라이팅</span><span class="work-title">스페이스 보급 상자 라이팅</span></span>
+        <button class="work" type="button" data-cat="3d" data-title="스페이스 보급 상자 라이팅" data-desc="어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다." data-label="3D · 라이팅" data-img="works/261130-01.jpg">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true"></span></span>
+          <span class="work-caption">스페이스 보급 상자 라이팅</span>
         </button>
 
-        <button class="work tall" type="button" data-cat="level" data-title="작품 제목 3" data-desc="레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)" data-label="레벨 디자인" style="--media: linear-gradient(160deg, #13a88a, #0d5c4b);">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">레벨 디자인</span><span class="work-title">작품 제목 3</span></span>
+        <button class="work" type="button" data-cat="level" data-title="작품 제목 3" data-desc="레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)" data-label="레벨 디자인" style="--media: linear-gradient(160deg, #13a88a, #0d5c4b);">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(160deg, #13a88a, #0d5c4b);"></span></span>
+          <span class="work-caption">작품 제목 3</span>
         </button>
 
-        <button class="work" type="button" data-cat="ui" data-title="작품 제목 4" data-desc="화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)" data-label="UI/UX" style="--media: linear-gradient(135deg, #b04bff, #ff5a9e);">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">UI/UX</span><span class="work-title">작품 제목 4</span></span>
+        <button class="work" type="button" data-cat="ui" data-title="작품 제목 4" data-desc="화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)" data-label="UI/UX">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #b04bff, #ff5a9e);"></span></span>
+          <span class="work-caption">작품 제목 4</span>
         </button>
 
-        <button class="work" type="button" data-cat="engine" data-title="작품 제목 5" data-desc="셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)" data-label="게임 엔진" style="--media: linear-gradient(135deg, #1d1d24, #3a3a48);">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">게임 엔진</span><span class="work-title">작품 제목 5</span></span>
+        <button class="work" type="button" data-cat="engine" data-title="작품 제목 5" data-desc="셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)" data-label="게임 엔진">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #2f6bff, #6a3cff);"></span></span>
+          <span class="work-caption">작품 제목 5</span>
         </button>
 
-        <button class="work wide" type="button" data-cat="level" data-title="작품 제목 6" data-desc="블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)" data-label="레벨 디자인" style="--media: linear-gradient(135deg, #ffb84d, #ff7a3d);">
-          <span class="work-media" aria-hidden="true"></span>
-          <span class="work-body"><span class="work-cat">레벨 디자인</span><span class="work-title">작품 제목 6</span></span>
+        <button class="work" type="button" data-cat="level" data-title="작품 제목 6" data-desc="블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)" data-label="레벨 디자인">
+          <span class="work-thumb"><span class="work-media" aria-hidden="true" style="--media: linear-gradient(135deg, #ffb84d, #ff7a3d);"></span></span>
+          <span class="work-caption">작품 제목 6</span>
         </button>
       </div>
+
+      <section class="cinema" id="cinema" aria-label="시네마 보기" hidden>
+        <div class="cinema-screen">
+          <div class="cinema-media" id="cinema-media" aria-hidden="true"></div>
+          <video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video>
+        </div>
+        <p class="cinema-title" id="cinema-title"></p>
+        <div class="cinema-controls">
+          <button class="chip" type="button" id="cinema-prev" aria-label="이전 작품">←</button>
+          <span class="cinema-count" id="cinema-count"></span>
+          <button class="chip" type="button" id="cinema-next" aria-label="다음 작품">→</button>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -88,6 +105,6 @@
   </footer>
 
   <script src="js/main.js" defer></script>
-  <script src="js/gallery.js?v=3" defer></script>
+  <script src="js/gallery.js?v=2" defer></script>
 </body>
 </html>
