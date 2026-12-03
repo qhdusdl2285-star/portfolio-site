@@ -54,6 +54,21 @@
     });
   });
 
+  // Contact email comes from content.json so it can be changed without editing HTML.
+  var emailLinks = document.querySelectorAll("[data-email]");
+  if (emailLinks.length) {
+    fetch("content.json", { cache: "no-store" })
+      .then(function (res) { return res.ok ? res.json() : null; })
+      .then(function (data) {
+        if (!data || !data.contact || !data.contact.email) return;
+        emailLinks.forEach(function (a) {
+          a.href = "mailto:" + data.contact.email;
+          a.textContent = data.contact.email;
+        });
+      })
+      .catch(function () { /* keep the HTML fallback */ });
+  }
+
   // Contact form: no backend yet, so it only shows a confirmation message.
   var form = document.getElementById("contact-form");
   var status = document.getElementById("form-status");
