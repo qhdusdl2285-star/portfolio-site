@@ -6,12 +6,12 @@
   <title>포트폴리오 - 갤러리</title>
   <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인 작품 갤러리">
   <link rel="stylesheet" href="css/style.css?v=5">
-  <link rel="stylesheet" href="css/gallery.css?v=6">
+  <link rel="stylesheet" href="css/gallery.css?v=7">
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">Your Name</a>
+      <a class="brand" href="index.html">BakBoyeon</a>
       <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
       <nav id="nav">
         <ul class="nav-links">
@@ -75,23 +75,18 @@
 
       <section class="cinema" id="cinema" aria-label="시네마 보기" hidden>
         <div class="cinema-stage">
-          <div class="cinema-screen">
-            <div class="cinema-media" id="cinema-media" aria-hidden="true"></div>
-            <video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video>
+          <button class="cinema-btn cinema-prev" type="button" id="cinema-prev" aria-label="이전 작품">←</button>
+          <div class="cinema-strip">
+            <div class="film film-side film-left" id="film-prev"><div class="film-media" id="film-prev-media" aria-hidden="true"></div></div>
+            <div class="film film-main" id="film-cur"><div class="film-media" id="cinema-media" aria-hidden="true"><video class="cinema-video" id="cinema-video" muted loop playsinline hidden></video></div></div>
+            <div class="film film-side film-right" id="film-next"><div class="film-media" id="film-next-media" aria-hidden="true"></div></div>
           </div>
-          <span class="cinema-count" id="cinema-count"></span>
-          <div class="cinema-overlay">
-            <p class="cinema-cat" id="cinema-cat"></p>
-            <h2 class="cinema-title" id="cinema-title"></h2>
-          </div>
-          <div class="cinema-next">
-            <p class="cinema-next-label">다음</p>
-            <p class="cinema-next-title" id="cinema-next-title"></p>
-            <div class="cinema-nav">
-              <button class="cinema-btn" type="button" id="cinema-prev" aria-label="이전 작품">←</button>
-              <button class="cinema-btn" type="button" id="cinema-forward" aria-label="다음 작품">→</button>
-            </div>
-          </div>
+          <button class="cinema-btn cinema-forward" type="button" id="cinema-forward" aria-label="다음 작품">→</button>
+        </div>
+        <div class="cinema-caption">
+          <p class="cinema-cat" id="cinema-cat"></p>
+          <h2 class="cinema-title" id="cinema-title"></h2>
+          <p class="cinema-count" id="cinema-count"></p>
         </div>
       </section>
     </div>
@@ -110,10 +105,10 @@
   </dialog>
 
   <footer class="site-footer">
-    <div class="container">© Your Name</div>
+    <div class="container">© BakBoyeon</div>
   </footer>
 
   <script src="js/main.js" defer></script>
-  <script src="js/gallery.js?v=5" defer></script>
+  <script src="js/gallery.js?v=6" defer></script>
 </body>
 </html>
