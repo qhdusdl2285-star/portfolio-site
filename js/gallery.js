@@ -9,6 +9,9 @@
   var cinemaMedia = document.getElementById("cinema-media");
   var cinemaVideo = document.getElementById("cinema-video");
   var cinemaTitle = document.getElementById("cinema-title");
+  var cinemaCat = document.getElementById("cinema-cat");
+  var cinemaFill = document.getElementById("cinema-fill");
+  var filmstrip = document.getElementById("filmstrip");
   var cinemaCount = document.getElementById("cinema-count");
   var cinemaPrev = document.getElementById("cinema-prev");
   var cinemaNext = document.getElementById("cinema-next");
@@ -58,6 +61,30 @@
     }
   });
 
+  // Filmstrip: one thumbnail per visible work, under the screen in cinema view.
+  function buildFilmstrip() {
+    filmstrip.innerHTML = "";
+    visible.forEach(function (work, i) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "film-frame";
+      btn.setAttribute("role", "listitem");
+      btn.setAttribute("aria-label", work.getAttribute("data-title") || "");
+      var img = work.getAttribute("data-img");
+      if (img) {
+        btn.style.backgroundImage = 'url("' + img + '")';
+      } else {
+        var media = work.querySelector(".work-media");
+        btn.style.backgroundImage = media ? media.style.getPropertyValue("--media") : "";
+      }
+      btn.addEventListener("click", function () {
+        cinemaIndex = i;
+        renderCinema();
+      });
+      filmstrip.appendChild(btn);
+    });
+  }
+
   function applyFilter() {
     works.forEach(function (work) {
       var match = currentFilter === "all" || work.getAttribute("data-cat") === currentFilter;
@@ -65,6 +92,7 @@
     });
     visible = works.filter(function (work) { return !work.hidden; });
     if (cinemaIndex >= visible.length) cinemaIndex = 0;
+    buildFilmstrip();
     if (currentView === "cinema") renderCinema();
   }
 
@@ -108,8 +136,18 @@
       cinemaVideo.play().catch(function () {});
     }
 
+    cinemaCat.textContent = work.getAttribute("data-label") || "";
     cinemaTitle.textContent = work.getAttribute("data-title") || "";
     cinemaCount.textContent = (cinemaIndex + 1) + " / " + visible.length;
+    cinemaFill.style.width = ((cinemaIndex + 1) / visible.length * 100) + "%";
+
+    var frames = filmstrip.querySelectorAll(".film-frame");
+    frames.forEach(function (frame, i) {
+      frame.setAttribute("aria-current", String(i === cinemaIndex));
+    });
+    if (frames[cinemaIndex]) {
+      frames[cinemaIndex].scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    }
   }
 
   function step(delta) {
