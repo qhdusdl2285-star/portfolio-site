@@ -358,26 +358,26 @@
     // ==================== 작품 데이터: 여기만 고치면 됩니다 ====================
     // title : 제목
     // cat   : 분야 → "ui" | "engine" | "level" | "3d"
-    // image : 사진 경로 (예: "works/261123-01.jpg"). 비워 두면 gradient를 씁니다.
-    // gradient : 사진이 없을 때 쓰는 배경 (선택)
+    // image : 작품 이미지 경로 (예: "images/work1.png"). 파일이 없으면 어두운 배경색으로 보입니다.
     // desc  : 설명
     const projects = [
-      { title: "Sorry to Rage", cat: "ui", image: "", gradient: "linear-gradient(135deg, #6b3fa0, #e0457b)", desc: "화면 흐름과 인터랙션을 다듬은 UI 사례입니다. (샘플)" },
-      { title: "Health Village", cat: "engine", image: "", gradient: "linear-gradient(160deg, #2a6f5e, #0e2a24)", desc: "셰이더와 포스트 프로세스로 만든 실험 장면입니다. (샘플)" },
-      { title: "Wave Crossing", cat: "level", image: "", gradient: "linear-gradient(120deg, #1b3a8f, #5ea3ff)", desc: "동선과 긴장 곡선을 설계한 레벨 블록아웃입니다. (샘플)" },
-      { title: "Desert Light", cat: "3d", image: "", gradient: "linear-gradient(135deg, #b6772b, #3a1d08)", desc: "사막 장면의 라이팅 연구입니다. (샘플)" },
-      { title: "Quiet Menu", cat: "ui", image: "", gradient: "linear-gradient(200deg, #1f1f24, #6c6c78)", desc: "메뉴 계층을 줄인 UI 개편 사례입니다. (샘플)" },
-      { title: "Rain Garden", cat: "engine", image: "", gradient: "linear-gradient(150deg, #0d4b66, #39c3c0)", desc: "물리와 파티클을 결합한 엔진 실험입니다. (샘플)" },
-      { title: "Tower Route", cat: "level", image: "", gradient: "linear-gradient(170deg, #5a2e1a, #d98b4a)", desc: "수직 동선을 강조한 레벨 설계입니다. (샘플)" },
-      { title: "Space Crates", cat: "3d", image: "", gradient: "linear-gradient(135deg, #0b0b2a, #3a3ad8)", desc: "발광 소품을 중심으로 한 라이팅 작업입니다. (샘플)" },
-      { title: "Map Flow", cat: "ui", image: "", gradient: "linear-gradient(120deg, #223, #7b7fa8)", desc: "지도 화면의 정보 위계를 재구성한 사례입니다. (샘플)" },
-      { title: "Ocean Shader", cat: "engine", image: "", gradient: "linear-gradient(180deg, #0a3b5a, #1fa2b8)", desc: "수면 셰이더 실험 장면입니다. (샘플)" },
-      { title: "Night Market", cat: "level", image: "", gradient: "linear-gradient(160deg, #2b0f3d, #f06292)", desc: "밤 시간대 레벨의 조명과 보상 배치입니다. (샘플)" },
-      { title: "Canyon Dust", cat: "3d", image: "", gradient: "linear-gradient(140deg, #6d4c2f, #f2c46d)", desc: "먼지와 빛 산란을 표현한 3D 장면입니다. (샘플)" }
+      { title: "Sorry to Rage", cat: "ui", image: "images/work1.png", desc: "화면 흐름과 인터랙션을 다듬은 UI 사례입니다. (샘플)" },
+      { title: "Health Village", cat: "engine", image: "images/work2.png", desc: "셰이더와 포스트 프로세스로 만든 실험 장면입니다. (샘플)" },
+      { title: "Wave Crossing", cat: "level", image: "images/work3.png", desc: "동선과 긴장 곡선을 설계한 레벨 블록아웃입니다. (샘플)" },
+      { title: "Desert Light", cat: "3d", image: "images/work4.png", desc: "사막 장면의 라이팅 연구입니다. (샘플)" },
+      { title: "Quiet Menu", cat: "ui", image: "images/work5.png", desc: "메뉴 계층을 줄인 UI 개편 사례입니다. (샘플)" },
+      { title: "Rain Garden", cat: "engine", image: "images/work6.png", desc: "물리와 파티클을 결합한 엔진 실험입니다. (샘플)" },
+      { title: "Tower Route", cat: "level", image: "images/work7.png", desc: "수직 동선을 강조한 레벨 설계입니다. (샘플)" },
+      { title: "Space Crates", cat: "3d", image: "images/work8.png", desc: "발광 소품을 중심으로 한 라이팅 작업입니다. (샘플)" },
+      { title: "Map Flow", cat: "ui", image: "images/work9.png", desc: "지도 화면의 정보 위계를 재구성한 사례입니다. (샘플)" },
+      { title: "Ocean Shader", cat: "engine", image: "images/work10.png", desc: "수면 셰이더 실험 장면입니다. (샘플)" },
+      { title: "Night Market", cat: "level", image: "images/work11.png", desc: "밤 시간대 레벨의 조명과 보상 배치입니다. (샘플)" },
+      { title: "Canyon Dust", cat: "3d", image: "images/work12.png", desc: "먼지와 빛 산란을 표현한 3D 장면입니다. (샘플)" }
     ];
     // ==========================================================================
 
     var CATS = { ui: "UI/UX", engine: "Game Engine", level: "Level Design", "3d": "3D · Lighting" };
+    var FALLBACK = "#16161c"; // dark background for frames without a usable photo
 
     // Internal shape used by the grid and cinematic code. Do not edit by hand.
     var WORKS = projects.map(function (p) {
@@ -385,9 +385,11 @@
         cat: p.cat,
         title: p.title,
         desc: p.desc,
+        // Photo covers the frame; the dark colour underneath shows if the file is missing.
+        // (CSS background images that fail to load render nothing, so no broken-image icon appears.)
         bg: p.image
-          ? 'url("' + p.image + '") center / cover no-repeat'
-          : (p.gradient || "#111")
+          ? 'url("' + p.image + '") center / cover no-repeat, ' + FALLBACK
+          : FALLBACK
       };
     });
 
