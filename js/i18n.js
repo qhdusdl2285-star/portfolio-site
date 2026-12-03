@@ -63,6 +63,11 @@
     btn_close: { en: "Close", ko: "닫기", zh: "关闭" },
     load_failed: { en: "Could not load the works.", ko: "작품 목록을 불러오지 못했습니다.", zh: "无法加载作品列表。" },
 
+    tools_label: { en: "Tools", ko: "사용 툴", zh: "使用工具" },
+    notes_label: { en: "Notes", ko: "작업 노트", zh: "制作笔记" },
+    details_empty: { en: "Process cuts are coming soon.", ko: "추가 컷과 제작 과정은 준비 중입니다.", zh: "更多镜头与制作过程即将发布。" },
+    media_missing: { en: "Could not load this file.", ko: "파일을 불러오지 못했습니다.", zh: "无法加载该文件。" },
+
     gallery_title: { en: "Work Gallery", ko: "작품 갤러리", zh: "作品画廊" },
     filter_all: { en: "All", ko: "전체", zh: "全部" },
     filter_ui: { en: "UI/UX", ko: "UI/UX", zh: "UI/UX" },

@@ -7,61 +7,97 @@
       "cat": "3d",
       "image": "works/261123-01.jpg",
       "title": { "ko": "사막 전투 씬 연출", "en": "Desert Battle Scene", "zh": "沙漠战斗场景" },
-      "desc": {
-        "ko": "사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다.",
-        "en": "A Blender scene staging tanks and explosion effects over desert terrain.",
-        "zh": "在沙漠地形上融合坦克与爆炸特效的 Blender 场景作品。"
-      }
+      "desc": { "ko": "사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다.", "en": "A Blender scene staging tanks and explosion effects over desert terrain.", "zh": "在沙漠地形上融合坦克与爆炸特效的 Blender 场景作品。" },
+      "subtitle": { "ko": "전차와 폭발 이펙트로 구성한 사막 전투 장면", "en": "A desert combat shot built around a tank and explosion effects", "zh": "以坦克与爆炸特效构成的沙漠战斗场景" },
+      "tools": ["Blender"],
+      "description": { "ko": "사막 지형 위 전차와 폭발 이펙트를 한 장면에 연출한 Blender 작업입니다.", "en": "A Blender scene staging tanks and explosion effects over desert terrain.", "zh": "在沙漠地形上融合坦克与爆炸特效的 Blender 场景作品。" },
+      "details": []
     },
     {
       "cat": "3d",
       "image": "works/261130-01.jpg",
       "title": { "ko": "스페이스 보급 상자 라이팅", "en": "Space Supply Crate Lighting", "zh": "太空补给箱灯光" },
-      "desc": {
-        "ko": "어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다.",
-        "en": "A Blender lighting study of glowing canisters and supply crates in a dark space.",
-        "zh": "在黑暗空间中用灯光表现发光罐体与补给箱的 Blender 作品。"
-      }
+      "desc": { "ko": "어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다.", "en": "A Blender lighting study of glowing canisters and supply crates in a dark space.", "zh": "在黑暗空间中用灯光表现发光罐体与补给箱的 Blender 作品。" },
+      "subtitle": { "ko": "발광 캐니스터와 보급 상자의 라이팅 연구", "en": "A lighting study of glowing canisters and supply crates", "zh": "发光罐体与补给箱的灯光研究" },
+      "tools": ["Blender"],
+      "description": { "ko": "어두운 공간에서 발광 캐니스터와 보급 상자를 조명으로 연출한 Blender 작업입니다.", "en": "A Blender lighting study of glowing canisters and supply crates in a dark space.", "zh": "在黑暗空间中用灯光表现发光罐体与补给箱的 Blender 作品。" },
+      "details": [
+        {
+          "type": "image",
+          "src": "works/space-crate/01-front.jpg",
+          "caption": { "ko": "정면 구성", "en": "Front Lineup", "zh": "正面构图" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/02-angle.jpg",
+          "caption": { "ko": "다른 앵글", "en": "Alternate Angle", "zh": "其他角度" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/03-closeup.jpg",
+          "caption": { "ko": "보급 상자 클로즈업", "en": "Crate Close-up", "zh": "补给箱特写" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/04-detail.jpg",
+          "caption": { "ko": "손잡이·통풍구·데칼 디테일", "en": "Handles, Vents & Decals", "zh": "把手、通风口与贴花细节" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/05-top.jpg",
+          "caption": { "ko": "하이 앵글", "en": "High Angle", "zh": "俯视角度" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/06-cart.jpg",
+          "caption": { "ko": "운반 카트", "en": "Cargo Cart", "zh": "运输车" }
+        },
+        {
+          "type": "image",
+          "src": "works/space-crate/07-silhouette.jpg",
+          "caption": { "ko": "역광 실루엣", "en": "Backlit Silhouette", "zh": "逆光剪影" }
+        }
+      ]
     },
     {
       "cat": "level",
       "gradient": "linear-gradient(160deg, #13a88a, #0d5c4b)",
       "title": { "ko": "작품 제목 3", "en": "Work Title 3", "zh": "作品标题 3" },
-      "desc": {
-        "ko": "레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)",
-        "en": "Describe the level's flow, tension curve and reward placement. (placeholder)",
-        "zh": "请填写关卡的动线、紧张感曲线与奖励布局等设计意图。（临时）"
-      }
+      "desc": { "ko": "레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)", "en": "Describe the level's flow, tension curve and reward placement. (placeholder)", "zh": "请填写关卡的动线、紧张感曲线与奖励布局等设计意图。（临时）" },
+      "subtitle": { "ko": "", "en": "", "zh": "" },
+      "tools": [],
+      "description": { "ko": "", "en": "", "zh": "" },
+      "details": []
     },
     {
       "cat": "ui",
       "gradient": "linear-gradient(135deg, #b04bff, #ff5a9e)",
       "title": { "ko": "작품 제목 4", "en": "Work Title 4", "zh": "作品标题 4" },
-      "desc": {
-        "ko": "화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)",
-        "en": "Introduces a case of improving screen flow or interaction. (placeholder)",
-        "zh": "介绍界面流程或交互改进案例。（临时）"
-      }
+      "desc": { "ko": "화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)", "en": "Introduces a case of improving screen flow or interaction. (placeholder)", "zh": "介绍界面流程或交互改进案例。（临时）" },
+      "subtitle": { "ko": "", "en": "", "zh": "" },
+      "tools": [],
+      "description": { "ko": "", "en": "", "zh": "" },
+      "details": []
     },
     {
       "cat": "engine",
       "gradient": "linear-gradient(135deg, #2f6bff, #6a3cff)",
       "title": { "ko": "작품 제목 5", "en": "Work Title 5", "zh": "作品标题 5" },
-      "desc": {
-        "ko": "셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)",
-        "en": "An experiment using engine features such as shaders and physics. (placeholder)",
-        "zh": "利用着色器、物理等引擎功能的实验作品。（临时）"
-      }
+      "desc": { "ko": "셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)", "en": "An experiment using engine features such as shaders and physics. (placeholder)", "zh": "利用着色器、物理等引擎功能的实验作品。（临时）" },
+      "subtitle": { "ko": "", "en": "", "zh": "" },
+      "tools": [],
+      "description": { "ko": "", "en": "", "zh": "" },
+      "details": []
     },
     {
       "cat": "level",
       "gradient": "linear-gradient(135deg, #ffb84d, #ff7a3d)",
       "title": { "ko": "작품 제목 6", "en": "Work Title 6", "zh": "作品标题 6" },
-      "desc": {
-        "ko": "블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)",
-        "en": "Covers the level production process from blockout to final layout. (placeholder)",
-        "zh": "记录从白模到最终摆放的关卡制作过程。（临时）"
-      }
+      "desc": { "ko": "블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)", "en": "Covers the level production process from blockout to final layout. (placeholder)", "zh": "记录从白模到最终摆放的关卡制作过程。（临时）" },
+      "subtitle": { "ko": "", "en": "", "zh": "" },
+      "tools": [],
+      "description": { "ko": "", "en": "", "zh": "" },
+      "details": []
     }
   ]
 }

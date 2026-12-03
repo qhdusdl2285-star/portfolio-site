@@ -43,6 +43,13 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 - `js/gallery.js`, `css/gallery.css`는 이전 갤러리용이며 참조되지 않습니다.
 - `prototype/gallery.html`은 샘플 데이터를 쓰는 원본 실험 파일로 남아 있습니다.
 
+## 상세 화면 (프로젝트 뷰어)
+
+- `gallery.html`의 전체 화면 `<dialog class="viewer">`입니다. 제목 → `details` 컷(세로 나열, 번호 캡션) → 툴·작업 노트 순서입니다.
+- 대표 컷(`image`)은 상세 화면에 다시 넣지 않습니다. `details`에는 다른 컷만 넣으세요.
+- 닫기: ✕ 버튼, 바깥 어두운 영역 클릭, ESC. 뒤 화면의 필터·보기·슬라이드 상태는 유지됩니다.
+- 추가 컷 이미지는 `works/<작품>/`에 JPG로 둡니다(`works/space-crate/`는 `images/` PNG를 변환한 것).
+
 ## 데이터 흐름
 
 ### content.json 형식
@@ -57,7 +64,13 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
       "gradient": "linear-gradient(...)", // image가 없을 때 대신 칠할 배경
       "video": "경로.mp4",                // 선택: 그리드 hover 재생, 시네마 자동 재생
       "title": { "ko": "", "en": "", "zh": "" },
-      "desc":  { "ko": "", "en": "", "zh": "" }
+      "desc":  { "ko": "", "en": "", "zh": "" },
+      "subtitle":    { "ko": "", "en": "", "zh": "" },  // 상세 화면 한 줄 소개 (비면 desc)
+      "tools":       ["Blender"],
+      "description": { "ko": "", "en": "", "zh": "" },  // 상세 작업 노트 (비면 desc)
+      "details": [                                    // 대표 컷과 다른 추가 컷·제작 과정
+        { "type": "image | video", "src": "works/...", "poster": "(video 선택)", "caption": { "ko": "", "en": "", "zh": "" } }
+      ]
     }
   ]
 }
@@ -109,7 +122,7 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=8`, `i18n.js?v=3`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=8`, `i18n.js?v=4`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
 - 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 마크업을 바꿀 때는 4개 페이지를 모두 고치고, 스타일은 `css/header.css`에서 고치세요.
 - `prefers-reduced-motion`을 존중합니다(cover, roller, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
