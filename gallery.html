@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="title_gallery">포트폴리오 - 갤러리</title>
   <script src="js/i18n.js?v=3"></script>
+  <link rel="stylesheet" href="css/header.css?v=1">
   <style>
     :root {
       --bg: #000;
@@ -25,23 +26,6 @@
     button { font: inherit; color: inherit; }
     [hidden] { display: none !important; }
 
-    /* ---------- Top bar ---------- */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--line);
-    }
-    .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
-    .top-right { display: flex; align-items: center; gap: 22px; }
-    .topnav { display: flex; gap: 22px; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
-    .topnav a { color: var(--muted); text-decoration: none; }
-    .topnav a:hover, .topnav a[aria-current="page"] { color: var(--text); }
-    .lang-switch { position: relative; }
-    .lang-switch button { background: none; border: 0; cursor: pointer; font-size: 11px; padding: 4px 6px; }
-    .lang-menu { position: absolute; right: 0; top: 100%; z-index: 20; margin: 4px 0 0; padding: 4px; list-style: none; background: #0b0b0e; border: 1px solid var(--line); border-radius: 8px; }
-    .lang-menu button { width: 100%; white-space: nowrap; }
     .notice { color: var(--muted); }
 
     /* ---------- Filter + view switch ---------- */
@@ -285,8 +269,6 @@
     }
 
     @media (max-width: 640px) {
-      .topbar { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
-      .top-right, .topnav { gap: 14px; }
       .grid-wrap { padding: 16px 16px 80px; }
       .row { gap: 0 8px; margin-bottom: 36px; }
       .cap { font-size: 10px; }
@@ -300,14 +282,17 @@
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">ParkBoyeon</a>
-    <div class="top-right">
-      <nav class="topnav" aria-label="메뉴">
-        <a href="index.html" data-i18n="nav_home">홈</a>
-        <a href="about.html" data-i18n="nav_about">소개</a>
-        <a href="gallery.html" aria-current="page" data-i18n="nav_gallery">갤러리</a>
-        <a href="contact.html" data-i18n="nav_contact">문의</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">ParkBoyeon</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav_menu">메뉴</button>
+      <nav id="nav">
+        <ul class="nav-links">
+          <li><a href="index.html" data-i18n="nav_home">홈</a></li>
+          <li><a href="about.html" data-i18n="nav_about">소개</a></li>
+          <li><a href="gallery.html" aria-current="page" data-i18n="nav_gallery">갤러리</a></li>
+          <li><a href="contact.html" data-i18n="nav_contact">문의</a></li>
+        </ul>
       </nav>
       <div class="lang-switch">
         <button class="lang-current" type="button" data-lang-toggle aria-haspopup="true" aria-expanded="false">KR</button>
@@ -375,6 +360,14 @@
   </dialog>
 
   <script>
+    // Mobile menu toggle in the shared header.
+    var navToggle = document.querySelector(".nav-toggle");
+    var navLinks = document.querySelector(".nav-links");
+    navToggle.addEventListener("click", function () {
+      var isOpen = navLinks.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(isOpen));
+    });
+
     // Works come from content.json; edit that file to add or change works.
     var DATA_URL = "content.json";
     var CATS = ["ui", "engine", "level", "3d"];

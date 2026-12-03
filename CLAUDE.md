@@ -20,7 +20,8 @@ about.html      소개: 분야별 카드 (문구는 전부 i18n.js 사전에 있
 gallery.html    작품 갤러리: 그리드/시네마틱 보기, 필터, 상세 다이얼로그 (CSS·JS 인라인)
 contact.html    문의: 폼(백엔드 없음) + 이메일 링크
 content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데이터 소스)
-css/style.css   공통 스타일(모든 페이지)
+css/header.css  공통 헤더(내비·언어 전환), 4개 페이지 모두 로드
+css/style.css   헤더를 제외한 공통 스타일(index/about/contact)
 css/gallery.css 이전 갤러리 전용 (현재 어떤 페이지도 참조하지 않음)
 js/i18n.js      다국어(ko/en/zh) 사전과 적용 로직. <head>에서 동기 로드
 js/main.js      공통: 모바일 메뉴, 스포트라이트/리플 효과, 이메일 주입, 문의 폼
@@ -34,10 +35,10 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 갤러리 (gallery.html)
 
-`prototype/gallery.html`의 디자인으로 교체한 단일 파일입니다. CSS와 JS가 인라인이고 `style.css`, `main.js`는 쓰지 않습니다.
+`prototype/gallery.html`의 디자인으로 교체한 단일 파일입니다. CSS와 JS가 인라인이고 `style.css`, `main.js`는 쓰지 않습니다. 헤더만 공통 `css/header.css`를 씁니다.
 
 - 작품은 `content.json`에서 읽고, `js/i18n.js`로 다국어를 처리합니다. `langchange` 이벤트가 오면 필터·카드를 다시 그립니다.
-- 상단 내비와 언어 전환 마크업·스타일은 이 파일에 따로 있습니다. 내비를 바꾸면 다른 페이지와 함께 고치세요.
+- 헤더 마크업은 다른 페이지와 같고, 모바일 메뉴 토글은 인라인 스크립트에 있습니다(main.js를 안 쓰기 때문).
 - content.json의 `video` 필드는 지원하지 않습니다(이전 갤러리에는 있었음).
 - `js/gallery.js`, `css/gallery.css`는 이전 갤러리용이며 참조되지 않습니다.
 - `prototype/gallery.html`은 샘플 데이터를 쓰는 원본 실험 파일로 남아 있습니다.
@@ -108,8 +109,8 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=7`, `i18n.js?v=3`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
-- 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 바꿀 때는 4개 페이지를 모두 고치세요(gallery.html은 클래스와 스타일이 다릅니다).
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=8`, `i18n.js?v=3`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요. `main.js`, `cover.js`, `roller.js`는 현재 버전 쿼리가 없습니다.
+- 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 마크업을 바꿀 때는 4개 페이지를 모두 고치고, 스타일은 `css/header.css`에서 고치세요.
 - `prefers-reduced-motion`을 존중합니다(cover, roller, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
 - 문의 폼은 실제로 전송하지 않습니다(`form_sent` 메시지만 표시).
