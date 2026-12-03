@@ -10,6 +10,14 @@
   var caseTitle = document.getElementById("case-title");
   var caseDesc = document.getElementById("case-desc");
 
+  // Hover concept panel: each card reveals its one-line concept, taken from data-desc.
+  works.forEach(function (work) {
+    var reveal = document.createElement("span");
+    reveal.className = "work-reveal";
+    reveal.textContent = work.getAttribute("data-desc") || "";
+    work.appendChild(reveal);
+  });
+
   // Category filter
   filterButtons.forEach(function (btn) {
     btn.addEventListener("click", function () {
