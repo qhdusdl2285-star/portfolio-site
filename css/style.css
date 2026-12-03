@@ -633,6 +633,42 @@ main > .container > *:nth-child(3) { animation-delay: 0.12s; }
   from { opacity: 0; transform: translateY(10px); }
 }
 
+/* ---------- Fit-to-screen pages (home, about, contact) on desktop: no scrolling ---------- */
+@media (min-width: 900px) and (min-height: 560px) {
+  body.fit-screen {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  body.fit-screen main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  body.fit-screen main > .container {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  body.fit-screen .cover {
+    flex: 1;
+    min-height: 0;
+  }
+
+  body.fit-screen .site-footer { display: none; }
+}
+
 /* ---------- Responsive ---------- */
 @media (min-width: 640px) {
   .bento { grid-template-columns: repeat(2, 1fr); }
