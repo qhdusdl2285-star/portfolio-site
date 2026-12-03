@@ -25,14 +25,27 @@
 
 /* ---------- Grid ---------- */
 .bento {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: auto;
-  gap: 48px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 48px 12px;
 }
 
-@media (min-width: 960px) {
-  .bento { grid-template-columns: repeat(3, 1fr); }
+/* On hover a card stretches along its row and pushes its neighbours aside. */
+.work {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .work {
+    transition: flex-grow 0.7s var(--ease), opacity 0.5s var(--ease);
+  }
+  .work:hover { flex-grow: 2.6; }
+}
+
+@media (hover: none) {
+  .work { flex-basis: 100%; }
 }
 
 .work {
@@ -48,7 +61,6 @@
   box-shadow: none;
   transform: none;
   overflow: visible;
-  transition: opacity 0.5s var(--ease);
 }
 
 .work::before,
