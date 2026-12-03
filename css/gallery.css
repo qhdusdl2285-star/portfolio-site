@@ -1,4 +1,8 @@
-/* Gallery page: borderless grid, hover zoom, white captions, and a cinema view. Loaded after style.css. */
+/* Gallery page: borderless grid, stronger hover zoom, white captions, and a cinema view.
+   Loaded after style.css. */
+
+/* The hidden attribute must win over the display rules in style.css. */
+[hidden] { display: none !important; }
 
 /* ---------- Filters + view toggle ---------- */
 .filters {
@@ -64,15 +68,13 @@
 .work-media {
   position: absolute;
   inset: 0;
-  background: var(--media, #0d0d11);
   background-color: #0d0d11;
+  background-image: var(--media, none);
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
-  transition: transform 0.6s var(--ease);
+  transition: transform 0.7s var(--ease);
 }
-
-.work-media.photo { background-color: #0d0d11; }
 
 .work-video {
   position: absolute;
@@ -81,17 +83,17 @@
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 0.4s ease, transform 0.6s var(--ease);
+  transition: opacity 0.4s ease, transform 0.7s var(--ease);
 }
 
 .work.is-playing .work-video { opacity: 1; }
 
-/* Hover: a small grow, and the video plays if the work has one. */
+/* Hover: a clear grow, and the video plays if the work has one. */
 .work:hover .work-media,
 .work:focus-visible .work-media,
 .work:hover .work-video,
 .work:focus-visible .work-video {
-  transform: scale(1.05);
+  transform: scale(1.12);
 }
 
 .work-caption {
@@ -103,16 +105,9 @@
   letter-spacing: -0.01em;
 }
 
-.work[hidden] { display: none; }
-
 /* ---------- Cinema view ---------- */
-body.cinema-mode {
-  background: #000;
-}
-
-body.cinema-mode::before {
-  background: none;
-}
+body.cinema-mode { background: #000; }
+body.cinema-mode::before { background: none; }
 
 body.cinema-mode .site-header {
   background: #000;
@@ -120,32 +115,55 @@ body.cinema-mode .site-header {
 }
 
 .cinema {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
-  padding: 24px 0 8px;
+  gap: 28px;
+  padding: 40px 0 20px;
+  background: radial-gradient(ellipse 70% 60% at 50% 35%, #15120e 0%, #000 75%);
+  border-radius: 24px;
+  overflow: hidden;
+}
+
+/* Projector light spilling from the screen onto the floor. */
+.cinema-stage {
+  position: relative;
+  width: min(100%, calc(62vh * 2.39));
+}
+
+.cinema-stage::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -28%;
+  height: 40%;
+  background: radial-gradient(ellipse at center top, rgba(255, 184, 107, 0.22), transparent 70%);
+  filter: blur(18px);
+  pointer-events: none;
 }
 
 .cinema-screen {
   position: relative;
-  width: min(100%, calc(64vh * 2.39));
+  width: 100%;
   aspect-ratio: 2.39 / 1;
   overflow: hidden;
   background: #050505;
-  border-radius: 4px;
-  box-shadow: 0 0 140px -20px rgba(255, 184, 107, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 40px 120px -30px rgba(255, 184, 107, 0.35);
 }
 
 .cinema-media {
   position: absolute;
   inset: 0;
-  background: var(--media, #0d0d11) center / contain no-repeat;
-  transition: opacity 0.5s ease;
-}
-
-.cinema-media.photo {
   background-color: #050505;
+  background-image: var(--media, none);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: opacity 0.5s ease;
 }
 
 .cinema-video {
@@ -156,29 +174,108 @@ body.cinema-mode .site-header {
   object-fit: contain;
 }
 
-.cinema-title {
-  margin: 0;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 500;
+.cinema-info {
   text-align: center;
+  color: #fff;
 }
 
-.cinema-controls {
+.cinema-cat {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.cinema-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Player bar: prev, progress, count, next. */
+.cinema-bar {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+  width: min(100%, 720px);
+  color: #fff;
+}
+
+.cinema-bar .chip {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.cinema-progress {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+}
+
+.cinema-progress span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: #fff;
+  border-radius: 2px;
+  transition: width 0.4s var(--ease);
 }
 
 .cinema-count {
-  color: #fff;
-  font-size: 14px;
   min-width: 56px;
   text-align: center;
+  font-size: 13px;
   opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filmstrip: every visible work, the current one highlighted. */
+.filmstrip {
+  display: flex;
+  gap: 10px;
+  max-width: 100%;
+  padding: 6px 4px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filmstrip::-webkit-scrollbar { display: none; }
+
+.film-frame {
+  flex: none;
+  position: relative;
+  width: 132px;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #111 center / contain no-repeat;
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease);
+}
+
+.film-frame:hover { opacity: 0.85; }
+
+.film-frame[aria-current="true"] {
+  opacity: 1;
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 2px #fff;
 }
 
 @media (max-width: 640px) {
   .view-toggle { margin-left: 0; }
   .bento { gap: 32px 16px; }
+  .cinema-title { font-size: 18px; }
+  .film-frame { width: 104px; }
 }
