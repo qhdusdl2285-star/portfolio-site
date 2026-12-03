@@ -8,10 +8,13 @@
   var cinema = document.getElementById("cinema");
   var cinemaMedia = document.getElementById("cinema-media");
   var cinemaVideo = document.getElementById("cinema-video");
+  var filmPrev = document.getElementById("film-prev");
+  var filmNext = document.getElementById("film-next");
+  var filmPrevMedia = document.getElementById("film-prev-media");
+  var filmNextMedia = document.getElementById("film-next-media");
   var cinemaCat = document.getElementById("cinema-cat");
   var cinemaTitle = document.getElementById("cinema-title");
   var cinemaCount = document.getElementById("cinema-count");
-  var cinemaNextTitle = document.getElementById("cinema-next-title");
   var cinemaPrev = document.getElementById("cinema-prev");
   var cinemaForward = document.getElementById("cinema-forward");
   var dialog = document.getElementById("case-dialog");
@@ -113,29 +116,43 @@
     });
   });
 
-  // ---------- Cinema view ----------
+  // ---------- Cinema view (film strip) ----------
   function stopCinemaVideo() {
     cinemaVideo.pause();
     cinemaVideo.removeAttribute("src");
     cinemaVideo.hidden = true;
   }
 
+  // Paint a work's picture onto one film frame.
+  function setFrame(frame, work) {
+    var img = work.getAttribute("data-img");
+    var media = work.querySelector(".work-media");
+    frame.classList.toggle("photo", !!img);
+    if (img) {
+      frame.style.backgroundImage = 'url("' + img + '")';
+      frame.style.removeProperty("--media");
+    } else {
+      frame.style.backgroundImage = "";
+      frame.style.setProperty("--media", media ? media.style.getPropertyValue("--media") : "");
+    }
+  }
+
   function renderCinema() {
     if (!visible.length) return;
+    var n = visible.length;
     var work = visible[cinemaIndex];
-    var img = work.getAttribute("data-img");
     var video = work.getAttribute("data-video");
-    var media = work.querySelector(".work-media");
+    var prev = visible[(cinemaIndex - 1 + n) % n];
+    var next = visible[(cinemaIndex + 1) % n];
 
     stopCinemaVideo();
-    cinemaMedia.classList.toggle("photo", !!img);
-    if (img) {
-      cinemaMedia.style.backgroundImage = 'url("' + img + '")';
-      cinemaMedia.style.removeProperty("--media");
-    } else {
-      cinemaMedia.style.backgroundImage = "";
-      cinemaMedia.style.setProperty("--media", media ? media.style.getPropertyValue("--media") : "");
-    }
+    setFrame(cinemaMedia, work);
+    setFrame(filmPrevMedia, prev);
+    setFrame(filmNextMedia, next);
+
+    // Side frames only make sense when there is more than one work.
+    filmPrev.hidden = n < 2;
+    filmNext.hidden = n < 2;
 
     if (video) {
       cinemaVideo.src = video;
@@ -145,10 +162,7 @@
 
     cinemaCat.textContent = work.getAttribute("data-label") || "";
     cinemaTitle.textContent = work.getAttribute("data-title") || "";
-    cinemaCount.textContent = (cinemaIndex + 1) + " / " + visible.length;
-
-    var next = visible[(cinemaIndex + 1) % visible.length];
-    cinemaNextTitle.textContent = next.getAttribute("data-title") || "";
+    cinemaCount.textContent = (cinemaIndex + 1) + " / " + n;
   }
 
   function step(delta) {
