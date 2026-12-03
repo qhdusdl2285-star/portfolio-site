@@ -375,6 +375,8 @@ main { padding: 56px 0 96px; }
   transition: transform 0.7s var(--ease), filter 0.5s var(--ease);
 }
 
+.work-media::after { content: none; }
+
 .work:hover .work-media,
 .work:focus-visible .work-media {
   transform: scale(1.04);
