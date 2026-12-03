@@ -1,0 +1,184 @@
+/* Gallery page: borderless grid, hover zoom, white captions, and a cinema view. Loaded after style.css. */
+
+/* ---------- Filters + view toggle ---------- */
+.filters {
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---------- Grid ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: auto;
+  gap: 40px 24px;
+}
+
+@media (min-width: 960px) {
+  .bento { grid-template-columns: repeat(3, 1fr); }
+}
+
+.work {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transform: none;
+  overflow: visible;
+}
+
+.work::before,
+.work.light::after {
+  content: none;
+  display: none;
+}
+
+.work:hover,
+.work:focus-visible {
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.work-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0d0d11;
+}
+
+.work-media {
+  position: absolute;
+  inset: 0;
+  background: var(--media, #0d0d11);
+  background-color: #0d0d11;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: transform 0.6s var(--ease);
+}
+
+.work-media.photo { background-color: #0d0d11; }
+
+.work-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.6s var(--ease);
+}
+
+.work.is-playing .work-video { opacity: 1; }
+
+/* Hover: a small grow, and the video plays if the work has one. */
+.work:hover .work-media,
+.work:focus-visible .work-media,
+.work:hover .work-video,
+.work:focus-visible .work-video {
+  transform: scale(1.05);
+}
+
+.work-caption {
+  display: block;
+  margin-top: 12px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.work[hidden] { display: none; }
+
+/* ---------- Cinema view ---------- */
+body.cinema-mode {
+  background: #000;
+}
+
+body.cinema-mode::before {
+  background: none;
+}
+
+body.cinema-mode .site-header {
+  background: #000;
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.cinema {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 0 8px;
+}
+
+.cinema-screen {
+  position: relative;
+  width: min(100%, calc(64vh * 2.39));
+  aspect-ratio: 2.39 / 1;
+  overflow: hidden;
+  background: #050505;
+  border-radius: 4px;
+  box-shadow: 0 0 140px -20px rgba(255, 184, 107, 0.22);
+}
+
+.cinema-media {
+  position: absolute;
+  inset: 0;
+  background: var(--media, #0d0d11) center / contain no-repeat;
+  transition: opacity 0.5s ease;
+}
+
+.cinema-media.photo {
+  background-color: #050505;
+}
+
+.cinema-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cinema-title {
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.cinema-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cinema-count {
+  color: #fff;
+  font-size: 14px;
+  min-width: 56px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+@media (max-width: 640px) {
+  .view-toggle { margin-left: 0; }
+  .bento { gap: 32px 16px; }
+}
