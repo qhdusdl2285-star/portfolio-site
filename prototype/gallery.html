@@ -294,8 +294,10 @@
     ];
 
     var COLS = 5;
-    var BLUR_STEP = 1.4;   // px of blur per grid step away from the hovered card
-    var BLUR_MAX = 6;
+    // Blur by grid distance d (in cards): neighbours stay nearly sharp, 2+ cards away gets strong blur.
+    var NEAR_BLUR = 1.5;   // d < 1.5  (directly adjacent, incl. diagonal)
+    var FAR_BLUR_MIN = 6;  // d >= 2
+    var FAR_BLUR_MAX = 8;  // cap
     var filter = "all";
     var view = "grid";
     var visible = [];
@@ -386,7 +388,9 @@
           card.style.opacity = "1";
           return;
         }
-        var b = Math.min(d * BLUR_STEP, BLUR_MAX);
+        var b = d < 1.5
+          ? NEAR_BLUR
+          : Math.min(FAR_BLUR_MIN + (d - 2) * 1, FAR_BLUR_MAX);
         var o = Math.max(0.4, 1 - d * 0.15);
         card.style.filter = "blur(" + b.toFixed(2) + "px)";
         card.style.opacity = o.toFixed(2);
