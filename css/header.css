@@ -172,3 +172,10 @@
     color: var(--text);
   }
 }
+
+/* Japanese: use Japanese fonts first so kanji get Japanese letter shapes. */
+html:lang(ja) body,
+html:lang(ja) .site-header,
+html:lang(ja) .works {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}

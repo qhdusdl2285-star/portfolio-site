@@ -23,7 +23,7 @@ content.json    작품 목록과 연락처 데이터 (사이트의 유일한 데
 css/header.css  공통 헤더(내비·언어 전환), 4개 페이지 모두 로드
 css/style.css   헤더를 제외한 공통 스타일(index/about/contact)
 css/gallery.css 갤러리 스타일 (index·gallery 공유, 모두 .works 아래로 한정)
-js/i18n.js      다국어(ko/en/zh) 사전과 적용 로직. <head>에서 동기 로드
+js/i18n.js      다국어(ko/en/zh/ja) 사전과 적용 로직. <head>에서 동기 로드
 js/main.js      공통: 모바일 메뉴, 스포트라이트/리플 효과, 이메일 주입, 문의 폼
 js/cover.js     홈 표지 캔버스 애니메이션
 js/home.js      홈: 스크롤 진행도로 키워드 전환, '작품 보기' 부드러운 스크롤
@@ -65,13 +65,13 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
       "image": "works/파일.jpg",          // 있으면 이미지
       "gradient": "linear-gradient(...)", // image가 없을 때 대신 칠할 배경
       "video": "경로.mp4",                // 선택: 그리드 hover 재생, 시네마 자동 재생
-      "title": { "ko": "", "en": "", "zh": "" },
-      "desc":  { "ko": "", "en": "", "zh": "" },
-      "subtitle":    { "ko": "", "en": "", "zh": "" },  // 상세 화면 한 줄 소개 (비면 desc)
+      "title": { "ko": "", "en": "", "zh": "", "ja": "" },
+      "desc":  { "ko": "", "en": "", "zh": "", "ja": "" },
+      "subtitle":    { "ko": "", "en": "", "zh": "", "ja": "" },  // 상세 화면 한 줄 소개 (비면 desc)
       "tools":       ["Blender"],
-      "description": { "ko": "", "en": "", "zh": "" },  // 상세 작업 노트 (비면 desc)
+      "description": { "ko": "", "en": "", "zh": "", "ja": "" },  // 상세 작업 노트 (비면 desc)
       "details": [                                    // 대표 컷과 다른 추가 컷·제작 과정
-        { "type": "image | video", "src": "works/...", "poster": "(video 선택)", "caption": { "ko": "", "en": "", "zh": "" } }
+        { "type": "image | video", "src": "works/...", "poster": "(video 선택)", "caption": { "ko": "", "en": "", "zh": "", "ja": "" } }
       ]
     }
   ]
@@ -94,7 +94,7 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 다국어 (i18n.js)
 
-- 지원 언어는 `ko`(기본), `en`, `zh`입니다. 선택한 언어는 `localStorage["lang"]`에 저장됩니다.
+- 지원 언어는 `ko`(기본), `en`, `zh`, `ja`입니다. 선택한 언어는 `localStorage["lang"]`에 저장됩니다.
 - `<head>`에서 `defer` 없이 로드하고, DOM이 준비되면 `apply()`를 실행합니다.
 - `apply()`는 `[data-i18n]`이 붙은 모든 요소의 `textContent`를 사전 값으로 바꾸고, `<html lang>`(zh는 `zh-CN`)과 언어 토글 라벨을 갱신한 뒤 `langchange` 이벤트를 보냅니다.
 - 다른 스크립트는 `window.BB_I18N.t(key)`, `.set(lang)`, `.lang`을 씁니다. 사전에 없는 키를 넣으면 키 문자열이 그대로 출력됩니다.
@@ -124,7 +124,7 @@ prototype/      gallery.html: 갤러리 원본 실험 파일 (사이트에서 �
 
 ## 작업 시 주의
 
-- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=15`, `i18n.js?v=5`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요.
+- **캐시 버스팅:** HTML에서 CSS/JS를 `?v=N`으로 불러옵니다(예: `style.css?v=15`, `i18n.js?v=6`). 파일을 고치면 그 파일을 참조하는 모든 HTML의 `v`를 올리세요.
 - 공통 헤더/내비/언어 전환 마크업은 각 HTML에 복사되어 있습니다. 마크업을 바꿀 때는 4개 페이지를 모두 고치고, 스타일은 `css/header.css`에서 고치세요.
 - `prefers-reduced-motion`을 존중합니다(cover, 홈 스크롤, 스포트라이트/리플). 새 애니메이션에도 같은 처리를 넣으세요.
 - `localStorage` 접근은 try/catch로 감쌉니다. 기존 패턴을 따르세요.
