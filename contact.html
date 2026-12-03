@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>포트폴리오 - 문의</title>
+  <meta name="description" content="포트폴리오 문의 페이지">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">Your Name</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
+      <nav id="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">홈</a></li>
+          <li><a href="about.html">소개</a></li>
+          <li><a href="gallery.html">갤러리</a></li>
+          <li><a href="contact.html" aria-current="page">문의</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">문의</h1>
+      <p class="page-lead">작업 의뢰나 문의는 아래 폼 또는 이메일로 보내 주세요.</p>
+
+      <form class="contact-form" id="contact-form">
+        <label>
+          이름
+          <input type="text" name="name" required autocomplete="name">
+        </label>
+        <label>
+          이메일
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>
+          메시지
+          <textarea name="message" required></textarea>
+        </label>
+        <button type="submit">보내기</button>
+        <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="contact-info">
+        <p>이메일: <a href="mailto:your@email.com">your@email.com</a></p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© Your Name</div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
