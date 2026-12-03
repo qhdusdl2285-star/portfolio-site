@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>포트폴리오 - 갤러리</title>
+  <meta name="description" content="UI/UX, 게임 엔진, 레벨 디자인 작품 갤러리">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html">Your Name</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">메뉴</button>
+      <nav id="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">홈</a></li>
+          <li><a href="about.html">소개</a></li>
+          <li><a href="gallery.html" aria-current="page">갤러리</a></li>
+          <li><a href="contact.html">문의</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <p class="eyebrow">Selected Work</p>
+      <h1 class="page-title">작품 갤러리</h1>
+      <p class="page-lead">UI/UX, 게임 엔진, 레벨 디자인 작업을 모았습니다. 카드를 누르면 자세한 설명을 볼 수 있습니다.</p>
+
+      <div class="filters" role="group" aria-label="분야 필터">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button class="filter-btn" type="button" data-filter="ui" aria-pressed="false">UI/UX</button>
+        <button class="filter-btn" type="button" data-filter="engine" aria-pressed="false">게임 엔진</button>
+        <button class="filter-btn" type="button" data-filter="level" aria-pressed="false">레벨 디자인</button>
+      </div>
+
+      <div class="bento" id="bento">
+        <button class="work big" type="button" data-cat="ui" data-title="작품 제목 1" data-desc="작품 설명을 여기에 적어 주세요. 문제, 과정, 결과를 짧게 정리하면 좋습니다." data-label="UI/UX" style="--media: linear-gradient(135deg, #ff5a36, #ffc83d);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">UI/UX</span><span class="work-title">작품 제목 1</span></span>
+        </button>
+
+        <button class="work wide" type="button" data-cat="engine" data-title="작품 제목 2" data-desc="게임 엔진에서 구현한 시스템이나 프로토타입을 설명합니다. (임시)" data-label="게임 엔진" style="--media: linear-gradient(135deg, #2f6bff, #6a3cff);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">게임 엔진</span><span class="work-title">작품 제목 2</span></span>
+        </button>
+
+        <button class="work tall" type="button" data-cat="level" data-title="작품 제목 3" data-desc="레벨의 동선, 긴장감 곡선, 보상 배치 등 설계 의도를 적어 주세요. (임시)" data-label="레벨 디자인" style="--media: linear-gradient(160deg, #13a88a, #0d5c4b);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">레벨 디자인</span><span class="work-title">작품 제목 3</span></span>
+        </button>
+
+        <button class="work" type="button" data-cat="ui" data-title="작품 제목 4" data-desc="화면 흐름이나 인터랙션 개선 사례를 소개합니다. (임시)" data-label="UI/UX" style="--media: linear-gradient(135deg, #b04bff, #ff5a9e);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">UI/UX</span><span class="work-title">작품 제목 4</span></span>
+        </button>
+
+        <button class="work" type="button" data-cat="engine" data-title="작품 제목 5" data-desc="셰이더나 물리 등 엔진 기능을 활용한 실험 작업입니다. (임시)" data-label="게임 엔진" style="--media: linear-gradient(135deg, #1d1d24, #3a3a48);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">게임 엔진</span><span class="work-title">작품 제목 5</span></span>
+        </button>
+
+        <button class="work wide" type="button" data-cat="level" data-title="작품 제목 6" data-desc="블록아웃부터 최종 배치까지의 레벨 제작 과정을 담습니다. (임시)" data-label="레벨 디자인" style="--media: linear-gradient(135deg, #ffb84d, #ff7a3d);">
+          <span class="work-media" aria-hidden="true"></span>
+          <span class="work-body"><span class="work-cat">레벨 디자인</span><span class="work-title">작품 제목 6</span></span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="case-dialog" id="case-dialog" aria-labelledby="case-title">
+    <div class="case-wrap">
+      <div class="case-media" id="case-media" aria-hidden="true"></div>
+      <button class="case-close" type="button" id="case-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="case-content">
+      <p class="work-cat" id="case-cat"></p>
+      <h2 id="case-title"></h2>
+      <p id="case-desc"></p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="container">© Your Name</div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/gallery.js" defer></script>
+</body>
+</html>
